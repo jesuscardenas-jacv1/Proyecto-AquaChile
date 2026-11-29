@@ -13,7 +13,7 @@ const error = (descripcion, ejemplo) => ({
 });
 
 const E400 = (ejemplo = 'Datos inválidos.') => error('Validación: faltan datos o tienen formato incorrecto.', ejemplo);
-const E401 = error('Sin sesión o token inválido/vencido.', 'Token no proporcionado.');
+const E401 = error('Sin sesión o token inválido/vencido.', 'Acceso no autorizado: se requiere token de autenticación.');
 const E403 = error('El rol del usuario no tiene permiso para esta acción.', 'Acceso denegado: se requiere uno de los siguientes roles: evaluador.');
 const E404 = (ejemplo = 'Recurso no encontrado.') => error('El recurso no existe.', ejemplo);
 const E409 = (ejemplo) => error('Conflicto con el estado actual del recurso.', ejemplo);
