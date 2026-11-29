@@ -17,6 +17,8 @@ const rutaIa = require('./rutas/ia');
 const rutaEntrevistas = require('./rutas/entrevistas');
 const rutaAgente = require('./rutas/agente');
 const { emitir } = require('./tiempoReal');
+const swaggerUi = require('swagger-ui-express');
+const especificacionApi = require('./docs/openapi');
 
 const app = express();
 const PUERTO = process.env.PORT || 3001;
@@ -60,6 +62,17 @@ app.get('/api/salud', (req, res) => {
     fecha: new Date().toISOString(),
   });
 });
+
+// Documentación OpenAPI: Swagger UI en /api/docs y el JSON en /api/docs/openapi.json.
+app.get('/api/docs/openapi.json', (req, res) => res.json(especificacionApi));
+app.use(
+  '/api/docs',
+  swaggerUi.serve,
+  swaggerUi.setup(especificacionApi, {
+    customSiteTitle: 'AquaChile · API de Gestión Psicolaboral',
+    swaggerOptions: { persistAuthorization: true, docExpansion: 'list', tryItOutEnabled: true },
+  }),
+);
 
 // 3. Montaje de módulos de rutas de la API REST
 app.use('/api/auth', rutaAuth);
@@ -111,6 +124,7 @@ if (require.main === module) {
         console.log(`   - Solicitudes:           http://localhost:${PUERTO}/api/solicitudes`);
         console.log(`   - Evaluaciones:          http://localhost:${PUERTO}/api/evaluaciones`);
         console.log(`   - Documentos:            http://localhost:${PUERTO}/api/solicitudes/:id/documentos`);
+        console.log(`   - Swagger (OpenAPI):     http://localhost:${PUERTO}/api/docs`);
         console.log(`   - Almacenamiento:        ${process.env.ALMACENAMIENTO || 'local'}`);
       }),
     )

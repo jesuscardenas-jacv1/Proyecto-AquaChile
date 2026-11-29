@@ -58,6 +58,10 @@ npm run test:correo          # correos con Resend (cliente simulado, requiere BD
 
 ## 📡 Catálogo de Endpoints REST
 
+> **Swagger UI:** `http://localhost:3001/api/docs` (especificación OpenAPI 3 en `/api/docs/openapi.json`,
+> fuente en `src/docs/openapi.js`). Pulsa **Authorize** y pega el token de `POST /api/auth/login` para probar las rutas
+> internas. Prueba: `npm run test:docs`.
+
 El administrador puede usar también lo indicado para los demás perfiles.
 
 ### Salud del Servicio
