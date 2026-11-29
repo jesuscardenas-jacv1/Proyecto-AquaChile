@@ -137,7 +137,8 @@ Sin backend, basta con `npm install` y `npm run dev`. Para apuntar a otro backen
 acepta el origen con `CORS_ORIGENES`).
 
 El almacenamiento de documentos y las variables de entorno están explicados en
-[`backend/README.md`](backend/README.md), junto con el catálogo de endpoints.
+[`backend/README.md`](backend/README.md), junto con el catálogo de endpoints. La API está documentada con
+**Swagger UI** en `http://localhost:3001/api/docs` (en Azure: `https://aquachile-psicolaboral-api.azurewebsites.net/api/docs`).
 
 Otros comandos:
 

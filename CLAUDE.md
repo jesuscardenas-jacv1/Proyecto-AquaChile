@@ -81,7 +81,8 @@ equivalente moderno (mismos conceptos: suites, aserciones, mocks con `vi.fn`, co
   **local** (sin backend, p. ej. GitHub Pages: datos de demostración en `localStorage` y usuarios de `src/datos/usuarios.js`).
   Las acciones de datos son asíncronas y devuelven `null` si el servidor rechaza la operación (motivo en `errorOperacion`).
 - **Backend** (`backend/`): Node.js + Express + SQLite nativo (`node:sqlite`) + JWT + RBAC. Rutas en `backend/src/rutas/`,
-  formato de respuesta en `backend/src/bd/formatos.js`. La semilla es la misma del frontend (`src/datos/semillaBase.js`).
+  formato de respuesta en `backend/src/bd/formatos.js`. **Swagger UI en `/api/docs`** (JSON en `/api/docs/openapi.json`),
+  especificación OpenAPI 3 en `backend/src/docs/openapi.js`: toda ruta nueva se documenta ahí (la prueba `test:docs` verifica que existan). La semilla es la misma del frontend (`src/datos/semillaBase.js`).
 - **Responsable de la solicitud = la psicóloga** (`profesionalResponsable`, catálogo `EVALUADORES`); quien la pide es el
   `reclutador`. La evaluadora ve por defecto en Solicitudes las asignadas a ella y las aún sin asignar.
 - **Carpeta en el portal:** `PanelDocumentos` muestra la carpeta; al pincharla lista los archivos y `VentanaDocumento` los abre sin salir (PDF, imagen, audio, video y Word `.docx`; el resto se descarga). Los adjuntos del formulario de solicitud se suben a la carpeta al crearla.
@@ -216,6 +217,7 @@ npm --prefix backend run test:correo           # correos con Resend (cliente sim
 npm --prefix backend run test:agente           # Marea (BD temporal; comprueba que nunca llama a Claude)
 npm --prefix backend run test:perfil           # base de conocimiento: catálogos, privacidad, búsquedas y permisos
 npm --prefix backend run test:gemini           # Gemini simulado: cliente, tope, cola y respaldo
+npm --prefix backend run test:docs             # Swagger/OpenAPI: se publica y cada ruta documentada existe
 npm --prefix backend run perfiles:extraer      # lee con Gemini los CV que aún no tienen perfil
 ```
 
