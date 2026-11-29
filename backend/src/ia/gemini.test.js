@@ -95,7 +95,7 @@ describe('cliente de Gemini', () => {
       assert.ok(!peticion.url.includes('clave-de-prueba'));
       assert.deepEqual(JSON.parse(peticion.body).generationConfig.responseJsonSchema, { type: 'object' });
 
-      for (const [status, esperado] of [[400, 422], [403, 503], [404, 503], [429, 429], [500, 502]]) {
+      for (const [status, esperado] of [[400, 422], [402, 503], [403, 503], [404, 503], [429, 429], [500, 502]]) {
         global.fetch = async () => new Response(JSON.stringify({ error: { message: 'x' } }), { status });
         await assert.rejects(generarJsonGemini({ tarea: 'x', sistema: 's', partes: [], esquema: {} }), { status: esperado });
       }
@@ -268,6 +268,17 @@ describe('cola de perfiles', () => {
     falla(429);
     await procesarSiguiente();
     assert.equal((await procesarSiguiente()).estado, 'pausada');
+  });
+
+  it('sin saldo o con la clave mala, el CV vuelve a la cola sin gastar intentos', async () => {
+    simular(() => ({}));
+    encolarPerfil({ candidatoId: 204 });
+    for (let vez = 0; vez < 5; vez += 1) {
+      establecerExtractor(async () => { throw Object.assign(new Error('sin saldo'), { status: 503 }); });
+      assert.equal((await procesarSiguiente()).estado, 'reintento');
+      const fila = db.prepare('SELECT * FROM cola_perfiles WHERE candidato_id = 204').get();
+      assert.deepEqual([fila.estado, fila.intentos], ['pendiente', 0]);
+    }
   });
 
   it('tiene un máximo de CV por día', async () => {

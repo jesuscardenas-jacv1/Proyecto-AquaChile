@@ -98,7 +98,14 @@ async function procesarSiguiente() {
       terminar('omitido', mensaje);
       return { estado: 'omitido', id, mensaje };
     }
-    if (status === 503 || status === 429) pausadaHasta = Date.now() + (status === 429 ? 2 : 15) * 60 * 1000;
+    // Clave inválida, sin saldo, tope de gasto (503) o demasiadas solicitudes (429): no es culpa de este CV.
+    // Se pausa toda la cola y vuelve a su lugar sin gastar un intento.
+    if (status === 503 || status === 429) {
+      pausadaHasta = Date.now() + (status === 429 ? 2 : 15) * 60 * 1000;
+      terminar('pendiente', mensaje);
+      db.prepare('UPDATE cola_perfiles SET intentos = ? WHERE candidato_id = ? AND turno = ?').run(trabajo.intentos, id, trabajo.turno);
+      return { estado: 'reintento', id, mensaje, esperaMs: pausadaHasta - Date.now() };
+    }
     const intentos = trabajo.intentos + 1;
     // El documento no se puede leer (413, 415, 422): reintentar no cambia el resultado.
     if ([400, 413, 415, 422].includes(status) || intentos >= INTENTOS) {
