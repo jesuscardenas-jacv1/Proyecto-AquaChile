@@ -12,6 +12,7 @@ const { TAREAS } = require('../ia/catalogo');
 const { elegirHerramienta, geminiDisponible } = require('../ia/gemini');
 const { comoUsuario } = require('../ia/uso');
 const { funcionesDelRol } = require('./declaraciones');
+const { CATALOGO } = require('../conocimiento/habilidades');
 const { normalizar } = require('./identidad');
 const { interpretar } = require('./interprete');
 
@@ -23,6 +24,13 @@ const BUSQUEDAS = ['buscar_candidatos', 'estadisticas'];
 /** Filtros que discriminan: no se busca por ellos, ni con IA ni sin ella. */
 const DATO_SENSIBLE =
   /\b(edad|jovenes|joven|viej[oa]s?|(mayor|menor)(es)? de \d+( anos)?(?! de experiencia)|mujer(es)?|hombres?|varon(es)?|solter[oa]s?|casad[oa]s?|divorciad[oa]s?|embaraz\w*|(con|sin) hij[oa]s|nacionalidad|extranjer[oa]s?|chilen[oa]s?|venezolan[oa]s?|haitian[oa]s?|religi\w+|evangelic[oa]s?|catolic[oa]s?|discapacidad|enferm[oa]s?|genero|sexo)\b/;
+
+/**
+ * Nombres del catálogo de habilidades, para que Gemini traduzca lo que se pide a los nombres con que se
+ * guardaron los perfiles ("tableros de datos" → "Power BI"). Es fijo: no lleva datos de personas.
+ */
+const CATALOGO_PARA_GEMINI = `Habilidades del catálogo (usa estos nombres exactos en "habilidades"; si piden algo general, como "tableros de datos" o "manejo de personal", elige las del catálogo que correspondan; si nada calza, pon las palabras en "textoLibre"):
+${CATALOGO.map((h) => h.nombre).join(', ')}.`;
 
 /** El mensaje sin datos de contacto ni RUT: lo único que se envía a Gemini. */
 const sinDatosPersonales = (mensaje) =>
@@ -49,7 +57,7 @@ async function interpretarMensaje({ mensaje, usuario, hoy }) {
     const { nombre, argumentos } = await comoUsuario(usuario, () =>
       elegirHerramienta({
         tarea: 'agenteMarea',
-        sistema: `${base.sistema}\n${config.indicaciones}\n${base.limites}\nHoy es ${hoy}.`,
+        sistema: `${base.sistema}\n${config.indicaciones}\n${CATALOGO_PARA_GEMINI}\n${base.limites}\nHoy es ${hoy}.`,
         mensaje: sinDatosPersonales(mensaje),
         funciones: funcionesDelRol(usuario.rol),
         esfuerzo: config.esfuerzo,

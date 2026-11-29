@@ -188,6 +188,14 @@ describe('Marea entiende con Gemini', () => {
     assert.doesNotMatch(JSON.stringify(llamadas), /12\.345\.678|912345678/);
   });
 
+  it('Gemini recibe el catálogo de habilidades para traducir lo que se pide', async () => {
+    simular(() => conFuncion('buscar_candidatos', { habilidades: ['Power BI'] }));
+    await entender({ mensaje: 'gente que maneje tableros de datos', usuario: ANALISTA, hoy: HOY });
+    const sistema = llamadas[0].cuerpo.systemInstruction.parts[0].text;
+    assert.match(sistema, /Habilidades del catálogo/);
+    for (const nombre of ['Power BI', 'Licencia clase B', 'Patrón de nave menor']) assert.ok(sistema.includes(nombre), nombre);
+  });
+
   it('el RUT y la persona salen del mensaje original', async () => {
     simular(() => conFuncion('agendar', { fecha: '2026-11-24' }));
     const { parametros } = await entender({ mensaje: 'agenda a Valentina Ríos, rut 11.111.111-1', usuario: PSICOLOGA, hoy: HOY });

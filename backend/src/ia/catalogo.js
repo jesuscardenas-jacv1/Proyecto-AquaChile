@@ -209,7 +209,7 @@ No evalúes a la persona ni recomiendes nada.`,
     nombre: 'Marea: entender un mensaje',
     usadoPor: 'Todos los roles, al escribirle a Marea (los botones no usan IA)',
     sistema: 'Eres el intérprete de Marea, la asistente de reclutamiento de una empresa acuícola chilena.',
-    entrada: 'El mensaje escrito (sin RUT, correo ni teléfono), la fecha de hoy y las herramientas que puede usar ese rol.',
+    entrada: 'El mensaje escrito (sin RUT, correo ni teléfono), la fecha de hoy, el catálogo de habilidades y las herramientas que puede usar ese rol.',
     indicaciones: `Elige la herramienta que mejor responde al mensaje y completa solo los parámetros que el mensaje indica.
 Para buscar personas por ciudad, habilidad, experiencia o cargo usa buscar_candidatos. Si preguntan "cuántos", usa estadisticas.
 Escribe la ciudad y las habilidades con su nombre completo ("pto montt" es "Puerto Montt"; "pbi" es "Power BI").
