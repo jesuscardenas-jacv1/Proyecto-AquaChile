@@ -29,6 +29,7 @@ const geminiDisponible = () => geminiConfigurado() && hayPresupuesto();
 function errorHttp(status, mensaje) {
   console.error(`❌ Error de Gemini (${status}):`, String(mensaje ?? '').slice(0, 300));
   if (status === 401 || status === 403 || /api key/i.test(mensaje ?? '')) return new ErrorIa('La clave de Gemini del servidor no es válida.', 503);
+  if (status === 402) return new ErrorIa('La cuenta de Gemini no tiene saldo prepagado.', 503);
   if (status === 404) return new ErrorIa('El modelo de Gemini configurado no existe.', 503);
   if (status === 429) return new ErrorIa('Gemini recibió demasiadas solicitudes. Intenta de nuevo en un minuto.', 429);
   if (status === 400) return new ErrorIa('Gemini no pudo procesar este contenido.', 422);
