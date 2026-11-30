@@ -35,7 +35,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/pruebas/preparacion.js',
     // El backend tiene sus propias pruebas con node:test.
-    exclude: [...configDefaults.exclude, 'backend/**'],
+    exclude: [...configDefaults.exclude, 'backend/**', '.claude/**', '.agents/**'],
     css: false,
     coverage: {
       provider: 'v8',
@@ -43,11 +43,12 @@ export default defineConfig({
       reportsDirectory: './cobertura',
       include: ['src/**/*.jsx', 'src/**/*.js'],
       exclude: ['src/main.jsx', 'src/pruebas/**', '**/*.test.{js,jsx}'],
+      // Meta de la rúbrica: 85 % en cada capa (docs/COBERTURA.md).
       thresholds: {
-        statements: 80,
-        branches: 75,
-        functions: 80,
-        lines: 80,
+        statements: 85,
+        branches: 85,
+        functions: 85,
+        lines: 85,
       },
     },
   },
