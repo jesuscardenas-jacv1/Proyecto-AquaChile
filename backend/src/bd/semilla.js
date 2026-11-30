@@ -35,6 +35,32 @@ async function cargarSemilla() {
 }
 
 const sinNulo = (valor) => valor ?? '';
+
+/** Modalidad, cupos, funciones, beneficios y rango de sueldo de una oferta de la semilla. */
+const camposAviso = (o) => [
+  o.modalidad || 'Presencial',
+  o.cupos ?? 1,
+  JSON.stringify(o.funciones ?? []),
+  JSON.stringify(o.beneficios ?? []),
+  o.sueldoMin ?? null,
+  o.sueldoMax ?? null,
+];
+
+/**
+ * Completa los datos del aviso (modalidad, cupos, funciones, beneficios y sueldo) en las ofertas
+ * de la semilla que ya estaban en una BD con datos, como la de producción, que no se vuelve a sembrar.
+ * Solo toca las que siguen sin funciones y con el mismo título: no pisa lo que editó un analista.
+ * @returns {Promise<number>} ofertas completadas.
+ */
+async function completarOfertasSemilla() {
+  const { ofertas } = await cargarSemilla();
+  const actualizar = db.prepare(`
+    UPDATE ofertas SET modalidad = ?, cupos = ?, funciones = ?, beneficios = ?, sueldo_min = ?, sueldo_max = ?
+    WHERE id = ? AND titulo = ? AND funciones = '[]'`);
+  return ofertas
+    .filter((o) => o.funciones?.length)
+    .reduce((total, o) => total + Number(actualizar.run(...camposAviso(o), o.id, o.titulo).changes), 0);
+}
 const booleano = (valor) => (valor === null || valor === undefined ? null : valor ? 1 : 0);
 
 /** Borra todo y vuelve a insertar los datos de demostración. Devuelve los totales. */
@@ -99,13 +125,14 @@ async function sembrar({ silencioso = false } = {}) {
     const oferta = db.prepare(`
       INSERT INTO ofertas (
         id, titulo, area, cargo, familia_cargo, ubicacion, region, fecha_publicacion,
-        descripcion, requisitos, jornada, estado
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+        descripcion, requisitos, jornada, estado,
+        modalidad, cupos, funciones, beneficios, sueldo_min, sueldo_max
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
     datos.ofertas.forEach((o) =>
       oferta.run(
         o.id, o.titulo, o.area, o.cargo, o.familiaCargo, sinNulo(o.ubicacion), sinNulo(o.region),
         o.fechaPublicacion, sinNulo(o.descripcion), JSON.stringify(o.requisitos ?? []),
-        o.jornada || 'Jornada completa', o.estado || 'Abierta',
+        o.jornada || 'Jornada completa', o.estado || 'Abierta', ...camposAviso(o),
       ),
     );
 
@@ -148,4 +175,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { sembrar };
+module.exports = { sembrar, completarOfertasSemilla };

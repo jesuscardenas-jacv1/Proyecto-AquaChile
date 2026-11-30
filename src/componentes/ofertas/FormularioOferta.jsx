@@ -4,7 +4,14 @@ import { datosDeCargo, nombresDeCargos, resolverDescriptor } from '../../datos/c
 import { apiDocumentos, documentoCargo, documentoCatalogo } from '../../servicios/apiDocumentos';
 import VentanaDocumento from '../solicitudes/VentanaDocumento';
 import { AREAS_OFERTA } from '../../datos/demoPostulaciones';
-import { JORNADAS_OFERTA, requisitosDesdeTexto, validarOferta } from '../../dominio/ofertas';
+import {
+  CUPOS_MAXIMOS,
+  JORNADAS_OFERTA,
+  MODALIDADES_OFERTA,
+  montoDesdeTexto,
+  requisitosDesdeTexto,
+  validarOferta,
+} from '../../dominio/ofertas';
 import { hayErrores } from '../../dominio/validaciones';
 
 const VACIA = {
@@ -15,8 +22,14 @@ const VACIA = {
   ubicacion: '',
   region: '',
   jornada: JORNADAS_OFERTA[0],
+  modalidad: MODALIDADES_OFERTA[0],
+  cupos: 1,
+  sueldoMin: null,
+  sueldoMax: null,
   descripcion: '',
+  funciones: [],
   requisitos: [],
+  beneficios: [],
   descriptorNombre: '',
 };
 
@@ -39,6 +52,11 @@ export default function FormularioOferta({
     ...VACIA,
     ...inicial,
     requisitos: (inicial.requisitos ?? []).join('\n'),
+    funciones: (inicial.funciones ?? []).join('\n'),
+    beneficios: (inicial.beneficios ?? []).join('\n'),
+    cupos: String(inicial.cupos ?? 1),
+    sueldoMin: inicial.sueldoMin ? String(inicial.sueldoMin) : '',
+    sueldoMax: inicial.sueldoMax ? String(inicial.sueldoMax) : '',
   });
   const [errores, setErrores] = useState({});
   const [guardando, setGuardando] = useState(false);
@@ -137,7 +155,18 @@ export default function FormularioOferta({
     if (hayErrores(nuevosErrores)) return;
     setGuardando(true);
     try {
-      await alGuardar({ ...campos, requisitos: requisitosDesdeTexto(campos.requisitos) }, { publicar, descriptor });
+      await alGuardar(
+        {
+          ...campos,
+          requisitos: requisitosDesdeTexto(campos.requisitos),
+          funciones: requisitosDesdeTexto(campos.funciones),
+          beneficios: requisitosDesdeTexto(campos.beneficios),
+          cupos: Number(campos.cupos),
+          sueldoMin: montoDesdeTexto(campos.sueldoMin),
+          sueldoMax: montoDesdeTexto(campos.sueldoMax),
+        },
+        { publicar, descriptor },
+      );
     } finally {
       setGuardando(false);
     }
@@ -175,7 +204,7 @@ export default function FormularioOferta({
         value={campos[nombre]}
         onChange={cambiar}
       >
-        {nombre === 'jornada' ? null : <option value="">Selecciona…</option>}
+        {['jornada', 'modalidad'].includes(nombre) ? null : <option value="">Selecciona…</option>}
         {opciones.map((opcion) => (
           <option key={opcion} value={opcion}>
             {opcion}
@@ -223,6 +252,63 @@ export default function FormularioOferta({
         </div>
         {texto('ubicacion', 'Ubicación *', 'col-12 col-md-4', 'Ej: Planta Calbuco')}
         {texto('region', 'Región *', 'col-12 col-md-4', 'Ej: Los Lagos')}
+        {selector('modalidad', 'Modalidad *', MODALIDADES_OFERTA)}
+        <div className="col-6 col-md-2">
+          <label className="form-label" htmlFor="oferta-cupos">
+            Cupos *
+          </label>
+          <input
+            id="oferta-cupos"
+            name="cupos"
+            type="number"
+            min={1}
+            max={CUPOS_MAXIMOS}
+            step={1}
+            className={clases('form-control', 'cupos')}
+            value={campos.cupos}
+            onChange={cambiar}
+          />
+          {error('cupos')}
+        </div>
+        <div className="col-6 col-md-3">
+          <label className="form-label" htmlFor="oferta-sueldoMin">
+            Sueldo bruto desde
+          </label>
+          <div className="input-group has-validation">
+            <span className="input-group-text">$</span>
+            <input
+              id="oferta-sueldoMin"
+              name="sueldoMin"
+              inputMode="numeric"
+              placeholder="Ej: 750000"
+              className={clases('form-control', 'sueldoMin')}
+              value={campos.sueldoMin}
+              onChange={cambiar}
+            />
+            {error('sueldoMin')}
+          </div>
+        </div>
+        <div className="col-6 col-md-3">
+          <label className="form-label" htmlFor="oferta-sueldoMax">
+            Sueldo bruto hasta
+          </label>
+          <div className="input-group has-validation">
+            <span className="input-group-text">$</span>
+            <input
+              id="oferta-sueldoMax"
+              name="sueldoMax"
+              inputMode="numeric"
+              placeholder="Ej: 900000"
+              className={clases('form-control', 'sueldoMax')}
+              value={campos.sueldoMax}
+              onChange={cambiar}
+            />
+            {error('sueldoMax')}
+          </div>
+        </div>
+        <div className="col-12 form-text mt-1">
+          Sueldo mensual bruto en pesos. Si lo dejas vacío, el portal muestra «A convenir».
+        </div>
         {alRedactar ? (
           <div className="col-12">
             <button type="button" className="btn btn-sm btn-outline-primary" onClick={redactarConIa} disabled={redactando}>
@@ -260,6 +346,20 @@ export default function FormularioOferta({
           {error('descripcion')}
         </div>
         <div className="col-12">
+          <label className="form-label" htmlFor="oferta-funciones">
+            Funciones principales * (una por línea)
+          </label>
+          <textarea
+            id="oferta-funciones"
+            name="funciones"
+            rows={4}
+            className={clases('form-control', 'funciones')}
+            value={campos.funciones}
+            onChange={cambiar}
+          />
+          {error('funciones')}
+        </div>
+        <div className="col-12">
           <label className="form-label" htmlFor="oferta-requisitos">
             Requisitos (uno por línea)
           </label>
@@ -269,6 +369,20 @@ export default function FormularioOferta({
             rows={4}
             className="form-control"
             value={campos.requisitos}
+            onChange={cambiar}
+          />
+        </div>
+        <div className="col-12">
+          <label className="form-label" htmlFor="oferta-beneficios">
+            Beneficios (uno por línea)
+          </label>
+          <textarea
+            id="oferta-beneficios"
+            name="beneficios"
+            rows={3}
+            className="form-control"
+            placeholder="Ej: Bono de turno"
+            value={campos.beneficios}
             onChange={cambiar}
           />
         </div>

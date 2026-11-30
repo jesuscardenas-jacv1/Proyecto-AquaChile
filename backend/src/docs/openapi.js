@@ -50,7 +50,13 @@ const OFERTA_EJEMPLO = {
   region: 'Los Lagos',
   descripcion: 'Apoyar los análisis de calidad del alimento en planta.',
   requisitos: ['Técnico en laboratorio o química', 'Deseable: experiencia en plantas de alimentos'],
-  jornada: 'Jornada completa',
+  jornada: 'Turnos rotativos',
+  modalidad: 'Presencial',
+  cupos: 2,
+  funciones: ['Realizar análisis físicos de materias primas y producto terminado', 'Tomar muestras y enviarlas al laboratorio externo'],
+  beneficios: ['Bono de turno', 'Casino en planta', 'Transporte de acercamiento'],
+  sueldoMin: 650000,
+  sueldoMax: 800000,
 };
 
 const especificacion = {
@@ -110,7 +116,8 @@ const especificacion = {
       OfertaEntrada: {
         type: 'object',
         required: ['titulo'],
-        description: 'Un borrador solo necesita título; para publicar se exigen área, cargo, familia, ubicación, región y descripción.',
+        description:
+          'Un borrador solo necesita título; para publicar se exigen área, cargo, familia, ubicación, región, descripción y al menos una función. Sueldo y beneficios son opcionales (sin sueldo, el portal muestra "A convenir").',
         properties: {
           titulo: { type: 'string', minLength: 3 },
           area: { type: 'string' },
@@ -121,6 +128,12 @@ const especificacion = {
           descripcion: { type: 'string' },
           requisitos: { type: 'array', items: { type: 'string' } },
           jornada: { type: 'string', example: 'Jornada completa' },
+          modalidad: { type: 'string', enum: ['Presencial', 'Híbrida', 'Remota'], default: 'Presencial' },
+          cupos: { type: 'integer', minimum: 1, maximum: 50, default: 1, description: 'Vacantes disponibles' },
+          funciones: { type: 'array', items: { type: 'string' }, description: 'Funciones principales del cargo' },
+          beneficios: { type: 'array', items: { type: 'string' } },
+          sueldoMin: { type: 'integer', nullable: true, description: 'Sueldo bruto mensual mínimo, en pesos' },
+          sueldoMax: { type: 'integer', nullable: true, description: 'Sueldo bruto mensual máximo, en pesos' },
           publicar: { type: 'boolean', description: 'true para publicarla al guardar' },
         },
       },

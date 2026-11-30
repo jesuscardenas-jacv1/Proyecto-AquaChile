@@ -106,6 +106,9 @@ async function prepararBaseDatos() {
   if (total === 0) {
     const totales = await require('./bd/semilla').sembrar({ silencioso: true });
     console.log('🌱 BD vacía: se cargaron los datos de demostración', totales);
+  } else {
+    const completadas = await require('./bd/semilla').completarOfertasSemilla();
+    if (completadas) console.log(`📝 Ofertas completadas con modalidad, cupos, funciones y sueldo: ${completadas}`);
   }
 }
 

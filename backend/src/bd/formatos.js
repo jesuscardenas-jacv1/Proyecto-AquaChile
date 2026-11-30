@@ -75,13 +75,17 @@ function formatearEvaluacion(e, rolUsuario) {
   };
 }
 
-function formatearOferta(o) {
-  let requisitos = [];
+/** Lista guardada como JSON; si está ilegible, la oferta se muestra sin ella. */
+function listaJson(valor) {
   try {
-    requisitos = JSON.parse(o.requisitos);
+    const lista = JSON.parse(valor ?? '[]');
+    return Array.isArray(lista) ? lista : [];
   } catch {
-    // Requisitos ilegibles: la oferta se muestra sin ellos.
+    return [];
   }
+}
+
+function formatearOferta(o) {
   return {
     id: o.id,
     titulo: o.titulo,
@@ -92,8 +96,14 @@ function formatearOferta(o) {
     region: o.region,
     fechaPublicacion: o.fecha_publicacion,
     descripcion: o.descripcion,
-    requisitos,
+    requisitos: listaJson(o.requisitos),
+    funciones: listaJson(o.funciones),
+    beneficios: listaJson(o.beneficios),
     jornada: o.jornada,
+    modalidad: o.modalidad ?? 'Presencial',
+    cupos: o.cupos ?? 1,
+    sueldoMin: o.sueldo_min ?? null,
+    sueldoMax: o.sueldo_max ?? null,
     estado: o.publicada === 0 ? 'Borrador' : o.estado,
   };
 }

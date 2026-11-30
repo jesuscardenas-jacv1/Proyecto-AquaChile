@@ -32,6 +32,7 @@ const completar = async (usuario, titulo) => {
   await usuario.type(screen.getByLabelText(/ubicación/i), 'Calbuco');
   await usuario.type(screen.getByLabelText(/región/i), 'Los Lagos');
   await usuario.type(screen.getByLabelText(/descripción del cargo/i), 'Apoyo en la línea.');
+  await usuario.type(screen.getByLabelText(/funciones principales/i), 'Operar la línea de proceso');
 };
 
 describe('Ofertas (gestión del analista)', () => {
@@ -56,6 +57,28 @@ describe('Ofertas (gestión del analista)', () => {
 
     expect(screen.getByText('Selecciona el área.')).toBeInTheDocument();
     expect(screen.getByText('Describe el cargo.')).toBeInTheDocument();
+    expect(screen.getByText('Indica al menos una función principal del cargo.')).toBeInTheDocument();
+  });
+
+  it('guarda modalidad, cupos, sueldo y beneficios, y valida el rango de sueldo', async () => {
+    const usuario = userEvent.setup();
+    renderOfertas('/ofertas/nueva');
+
+    await completar(usuario, 'Operario Con Condiciones');
+    await usuario.selectOptions(screen.getByLabelText(/modalidad/i), 'Híbrida');
+    await usuario.clear(screen.getByLabelText(/cupos/i));
+    await usuario.type(screen.getByLabelText(/cupos/i), '3');
+    await usuario.type(screen.getByLabelText(/sueldo bruto desde/i), '900.000');
+    await usuario.type(screen.getByLabelText(/sueldo bruto hasta/i), '800000');
+    await usuario.type(screen.getByLabelText(/beneficios/i), 'Bono de turno');
+    await usuario.upload(screen.getByLabelText(/descriptor de cargo/i), new File(['pdf'], 'd.pdf', { type: 'application/pdf' }));
+    await usuario.click(screen.getByRole('button', { name: 'Publicar oferta' }));
+    expect(screen.getByText('El máximo no puede ser menor que el mínimo.')).toBeInTheDocument();
+
+    await usuario.clear(screen.getByLabelText(/sueldo bruto hasta/i));
+    await usuario.type(screen.getByLabelText(/sueldo bruto hasta/i), '1.100.000');
+    await usuario.click(screen.getByRole('button', { name: 'Publicar oferta' }));
+    expect(await screen.findByText('Oferta publicada en el portal.')).toBeInTheDocument();
   });
 
   it('exige el descriptor para publicar un cargo fuera del catálogo y lo muestra al subirlo', async () => {

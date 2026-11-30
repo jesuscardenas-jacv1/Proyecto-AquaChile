@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useDatos } from '../../datos/DatosContext';
 import { formatearFecha } from '../../dominio/formateo';
+import { textoCupos, textoSueldo } from '../../dominio/ofertas';
 import { subirCvPostulacion } from '../../servicios/apiDocumentos';
 import FormularioPostulacion from '../../componentes/portal/FormularioPostulacion';
 import Mensaje from '../../componentes/comunes/Mensaje';
@@ -92,7 +93,15 @@ export default function PortalOferta({ subirCv = subirCvPostulacion }) {
                 </li>
                 <li>
                   <i className="bi bi-clock me-1" aria-hidden="true" />
-                  {oferta.jornada}
+                  {oferta.jornada} · {oferta.modalidad ?? 'Presencial'}
+                </li>
+                <li>
+                  <i className="bi bi-people me-1" aria-hidden="true" />
+                  {textoCupos(oferta.cupos ?? 1)}
+                </li>
+                <li>
+                  <i className="bi bi-cash-coin me-1" aria-hidden="true" />
+                  Sueldo bruto: {textoSueldo(oferta)}
                 </li>
                 <li>
                   <i className="bi bi-calendar3 me-1" aria-hidden="true" />
@@ -101,12 +110,32 @@ export default function PortalOferta({ subirCv = subirCvPostulacion }) {
               </ul>
               <h2 className="h6">Descripción del cargo</h2>
               <p>{oferta.descripcion}</p>
+              {oferta.funciones?.length ? (
+                <>
+                  <h2 className="h6">Funciones principales</h2>
+                  <ul>
+                    {oferta.funciones.map((funcion) => (
+                      <li key={funcion}>{funcion}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
               {oferta.requisitos?.length ? (
                 <>
                   <h2 className="h6">Requisitos</h2>
                   <ul className="mb-0">
                     {oferta.requisitos.map((requisito) => (
                       <li key={requisito}>{requisito}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              {oferta.beneficios?.length ? (
+                <>
+                  <h2 className="h6 mt-3">Beneficios</h2>
+                  <ul className="mb-0">
+                    {oferta.beneficios.map((beneficio) => (
+                      <li key={beneficio}>{beneficio}</li>
                     ))}
                   </ul>
                 </>

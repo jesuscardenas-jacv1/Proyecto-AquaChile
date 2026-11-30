@@ -184,6 +184,13 @@ function migrar() {
   // Las ofertas existentes ya están publicadas; una nueva puede partir como borrador (0).
   agregarColumna('ofertas', 'publicada', 'INTEGER NOT NULL DEFAULT 1');
   agregarColumna('ofertas', 'descriptor_nombre', "TEXT NOT NULL DEFAULT ''");
+  // Datos del aviso que pide el portal: modalidad, cupos, funciones, beneficios y rango de sueldo.
+  agregarColumna('ofertas', 'modalidad', "TEXT NOT NULL DEFAULT 'Presencial'");
+  agregarColumna('ofertas', 'cupos', 'INTEGER NOT NULL DEFAULT 1');
+  agregarColumna('ofertas', 'funciones', "TEXT NOT NULL DEFAULT '[]'");
+  agregarColumna('ofertas', 'beneficios', "TEXT NOT NULL DEFAULT '[]'");
+  agregarColumna('ofertas', 'sueldo_min', 'INTEGER');
+  agregarColumna('ofertas', 'sueldo_max', 'INTEGER');
   // Cuándo se envió al postulante el correo de confirmación (evita enviarlo dos veces).
   agregarColumna('postulaciones', 'confirmacion_enviada_en', "TEXT NOT NULL DEFAULT ''");
   // Descriptor por cargo: se sube una vez y lo reutilizan sus ofertas y solicitudes.

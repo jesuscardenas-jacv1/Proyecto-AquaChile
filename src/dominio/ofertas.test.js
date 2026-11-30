@@ -4,7 +4,10 @@ import {
   contarPostulacionesPorOferta,
   crearOferta,
   filtrarGestionOfertas,
+  montoDesdeTexto,
   requisitosDesdeTexto,
+  textoCupos,
+  textoSueldo,
   validarOferta,
 } from './ofertas';
 
@@ -16,6 +19,7 @@ const completa = {
   ubicacion: 'Calbuco',
   region: 'Los Lagos',
   descripcion: 'Apoyo en la línea de proceso.',
+  funciones: ['Operar la línea de proceso'],
 };
 
 describe('ofertas', () => {
@@ -29,8 +33,33 @@ describe('ofertas', () => {
       'ubicacion',
       'region',
       'descripcion',
+      'funciones',
     ]);
     expect(validarOferta(completa, { completa: true })).toEqual({});
+  });
+
+  it('valida cupos, modalidad y rango de sueldo incluso en un borrador', () => {
+    const borrador = { titulo: 'Operario' };
+    expect(validarOferta({ ...borrador, cupos: 0 })).toHaveProperty('cupos');
+    expect(validarOferta({ ...borrador, cupos: '2.5' })).toHaveProperty('cupos');
+    expect(validarOferta({ ...borrador, modalidad: 'A distancia' })).toHaveProperty('modalidad');
+    expect(validarOferta({ ...borrador, sueldoMin: 'mucho' })).toHaveProperty('sueldoMin');
+    expect(validarOferta({ ...borrador, sueldoMin: '900.000', sueldoMax: '800000' })).toEqual({
+      sueldoMax: 'El máximo no puede ser menor que el mínimo.',
+    });
+    expect(validarOferta({ ...borrador, cupos: '3', modalidad: 'Remota', sueldoMin: '$ 700.000', sueldoMax: '' })).toEqual({});
+  });
+
+  it('muestra el sueldo como rango, desde, hasta o a convenir, y los cupos', () => {
+    expect(montoDesdeTexto('$ 1.200.000')).toBe(1200000);
+    expect(montoDesdeTexto('')).toBeNull();
+    expect(textoSueldo({ sueldoMin: 800000, sueldoMax: 950000 })).toBe('$800.000 a $950.000');
+    expect(textoSueldo({ sueldoMin: 800000, sueldoMax: 800000 })).toBe('$800.000');
+    expect(textoSueldo({ sueldoMin: 800000 })).toBe('Desde $800.000');
+    expect(textoSueldo({ sueldoMax: 950000 })).toBe('Hasta $950.000');
+    expect(textoSueldo({})).toBe('A convenir');
+    expect(textoCupos(1)).toBe('1 vacante');
+    expect(textoCupos(3)).toBe('3 vacantes');
   });
 
   it('convierte los requisitos en una lista, sin líneas vacías', () => {
