@@ -266,20 +266,28 @@ npm --prefix backend run test:reuniones          # Google Calendar y Teams con r
 npm --prefix backend run test:agente             # Marea (BD temporal, sin IA)
 ```
 
-Resultados a noviembre de 2026:
+Resultados al 29-11-2026 (detalle y cómo reproducirlos en [docs/COBERTURA.md](docs/COBERTURA.md)):
 
-- **Frontend:** 689 pruebas en 95 archivos.
-- **Backend:** 191 pruebas entre almacenamiento, autenticación, roles, integración, IA, cola de análisis, reuniones,
-  correo y Marea.
+| Capa | Pruebas | Líneas | Funciones | Ramas |
+| --- | --- | --- | --- | --- |
+| Frontend (Vitest, v8) | 755 | 95,65 % | 85,62 % | 88,71 % |
+| Backend (node:test, v8) | 242 | 93,06 % | 92,19 % | 81,51 % |
 
-| Cobertura del frontend (v8) | Actual | Mínimo |
-| --- | --- | --- |
-| Sentencias | 94,99 % | 80 % |
-| Ramas | 88,66 % | 75 % |
-| Funciones | 81,24 % | 80 % |
-| Líneas | 94,99 % | 80 % |
+```bash
+npm run cobertura        # las dos capas; falla si bajan del mínimo (85 %, ramas del backend 80 %)
+```
 
-`npm run test:coverage` falla si la cobertura baja de esos mínimos, definidos en `vite.config.js`.
+## Entrega (zip sin secretos)
+
+```bash
+npm run entrega          # → entrega/AquaChile-Psicolaboral-<fecha>-<commit>.zip
+```
+
+Arma el zip del frontend y el backend desde el último commit con `git archive`. Solo entra lo versionado, así que
+nunca van `.env`, `node_modules`, bases `*.sqlite`, tokens ni llaves. Antes de generarlo revisa nombres y
+contenidos; si encuentra algo con forma de clave (Anthropic, Gemini, Resend, GitHub, llaves privadas o variables
+con valor), se detiene. Los cambios sin commit no entran. Para usar el zip: `npm install && npm --prefix backend install`
+y seguir [Instalación y ejecución](#instalación-y-ejecución).
 
 ## Fuera de alcance
 
