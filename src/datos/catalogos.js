@@ -1,4 +1,5 @@
 import bdSimulada from './bdSimulada.json';
+import { ofertasAquaChile } from './ofertasAquaChile';
 import { normalizar } from '../dominio/texto';
 
 /**
@@ -18,10 +19,18 @@ function construirCatalogo(registros, clave, extraer) {
   return ordenar([...porNombre.values()]);
 }
 
-export const CARGOS = construirCatalogo(bdSimulada.solicitudes, 'cargo', (solicitud) => ({
-  familiaCargo: solicitud.familiaCargo,
-  descriptorCargo: solicitud.descriptorCargo,
-}));
+/** PDF del descriptor de un cargo ofertado en el portal (backend/scripts/generar-descriptores.js). */
+export const descriptorDeCargoPortal = (cargo) => `DC_${cargo.trim().replace(/\s+/g, '_')}.pdf`;
+
+// Cargos de la BD simulada y, además, los cargos ofertados en el portal, cada uno con su descriptor.
+export const CARGOS = construirCatalogo(
+  [
+    ...bdSimulada.solicitudes,
+    ...ofertasAquaChile.map(({ cargo, familiaCargo }) => ({ cargo, familiaCargo, descriptorCargo: descriptorDeCargoPortal(cargo) })),
+  ],
+  'cargo',
+  (registro) => ({ familiaCargo: registro.familiaCargo, descriptorCargo: registro.descriptorCargo }),
+);
 
 export const UBICACIONES = construirCatalogo(bdSimulada.solicitudes, 'ubicacion', (solicitud) => ({
   unidad: solicitud.unidad,

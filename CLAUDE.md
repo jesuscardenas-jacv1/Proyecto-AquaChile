@@ -106,7 +106,7 @@ equivalente moderno (mismos conceptos: suites, aserciones, mocks con `vi.fn`, co
   cual el aviso (los deseables empiezan con "Deseable:"); descripción resumida; `idPortal` = ID del aviso. Las ofertas
   ficticias 1-8 quedan cerradas en la semilla (conservan sus postulaciones de ejemplo). Son avisos públicos: sin datos de personas.
 - **Descriptor de cargo:** se guarda por cargo (tabla `cargos`, carpeta `C0001 - Cargo`): se sube una vez y lo reutilizan
-  sus ofertas y solicitudes, cada solicitud con su copia. Los cargos del catálogo traen un PDF ficticio en `public/descriptores`.
+  sus ofertas y solicitudes, cada solicitud con su copia. Los cargos del catálogo traen un PDF ficticio en `public/descriptores`. Los cargos ofertados en el portal también: misión, resultados, atribuciones y conocimientos, redactados desde el aviso público (`backend/scripts/datos-descriptores-portal.js`, `npm --prefix backend run descriptores:generar`). Nunca copiar descriptores internos de una empresa.
 - **IA:** análisis del CV contra los requisitos del cargo en Postulaciones (con % de cumplimiento y brechas; la psicóloga lo ve
   en el detalle de la solicitud y, con la entrevista agendada o realizada, una **Guía para la entrevista** con brechas,
   preguntas sugeridas y datos a confirmar (`GuiaEntrevista`); `GET /api/ia/solicitudes/:id/analisis`. Solo el analista analiza), "Completar con IA desde el CV" en Nueva
