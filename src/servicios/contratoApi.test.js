@@ -149,10 +149,21 @@ describe('contrato del cliente de documentos (apiDocumentos.js)', () => {
   });
 
   it('lee el descriptor de un cargo o de una oferta como archivo', async () => {
+    // Según la versión de Node, Response.blob() entrega un Blob sin .text() (el de jsdom):
+    // se lee con FileReader en ese caso, igual en Windows, Linux y el CI.
+    const leer = (blob) =>
+      typeof blob.text === 'function'
+        ? blob.text()
+        : new Promise((ok, mal) => {
+            const lector = new FileReader();
+            lector.onload = () => ok(lector.result);
+            lector.onerror = mal;
+            lector.readAsText(blob);
+          });
     fetch.mockImplementation(() => Promise.resolve(new Response('%PDF', { status: 200 })));
-    expect(await (await documentoCargo({ id: 6, descriptorNombre: 'DC.pdf' }).contenido()).text()).toBe('%PDF');
+    expect(await leer(await documentoCargo({ id: 6, descriptorNombre: 'DC.pdf' }).contenido())).toBe('%PDF');
     expect(ultimaLlamada().ruta).toBe('/cargos/6/descriptor');
-    expect(await (await contenidoDescriptorOferta({ id: 4 })).text()).toBe('%PDF');
+    expect(await leer(await contenidoDescriptorOferta({ id: 4 }))).toBe('%PDF');
     expect(ultimaLlamada().ruta).toBe('/ofertas/4/descriptor');
   });
 });
