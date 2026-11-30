@@ -11,3 +11,6 @@ npm-debug.log*
 
 # Material interno del proyecto (no versionar: repo público)
 Documentación/
+
+# Zip de entrega (npm run entrega)
+entrega/
