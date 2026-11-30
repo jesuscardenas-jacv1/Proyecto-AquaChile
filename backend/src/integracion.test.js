@@ -1165,14 +1165,23 @@ describe('API integrada (Hito 2)', () => {
 
     // Como una BD de antes del cambio: la oferta 9 sin funciones; la 10 con otro título (editada).
     db.prepare("UPDATE ofertas SET funciones = '[]', cupos = 1 WHERE id = 9").run();
+    // Una copia de la oferta 9 con otro id (como en producción, cargada por la API) también se completa.
+    const copia = db
+      .prepare(
+        `INSERT INTO ofertas (titulo, area, cargo, familia_cargo, fecha_publicacion, estado)
+         SELECT titulo, area, cargo, familia_cargo, fecha_publicacion, 'Cerrada' FROM ofertas WHERE id = 9`,
+      )
+      .run().lastInsertRowid;
     const titulo10 = leer(10).titulo;
     db.prepare("UPDATE ofertas SET funciones = '[]', titulo = 'Editada por el analista' WHERE id = 10").run();
     try {
-      assert.equal(await completarOfertasSemilla(), 1);
+      assert.equal(await completarOfertasSemilla(), 2);
       assert.deepEqual(leer(9), original);
+      assert.equal(leer(copia).funciones, original.funciones);
       assert.equal(leer(10).funciones, '[]');
       assert.equal(await completarOfertasSemilla(), 0);
     } finally {
+      db.prepare('DELETE FROM ofertas WHERE id = ?').run(copia);
       db.prepare('UPDATE ofertas SET titulo = ? WHERE id = 10').run(titulo10);
       await completarOfertasSemilla();
     }

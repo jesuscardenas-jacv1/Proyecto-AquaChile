@@ -49,17 +49,18 @@ const camposAviso = (o) => [
 /**
  * Completa los datos del aviso (modalidad, cupos, funciones, beneficios y sueldo) en las ofertas
  * de la semilla que ya estaban en una BD con datos, como la de producción, que no se vuelve a sembrar.
- * Solo toca las que siguen sin funciones y con el mismo título: no pisa lo que editó un analista.
+ * Se buscan por título (únicos en la semilla), no por id: en producción las ofertas se cargaron
+ * por la API y tienen otros ids. Solo toca las que siguen sin funciones: no pisa lo que editó un analista.
  * @returns {Promise<number>} ofertas completadas.
  */
 async function completarOfertasSemilla() {
   const { ofertas } = await cargarSemilla();
   const actualizar = db.prepare(`
     UPDATE ofertas SET modalidad = ?, cupos = ?, funciones = ?, beneficios = ?, sueldo_min = ?, sueldo_max = ?
-    WHERE id = ? AND titulo = ? AND funciones = '[]'`);
+    WHERE titulo = ? AND funciones = '[]'`);
   return ofertas
     .filter((o) => o.funciones?.length)
-    .reduce((total, o) => total + Number(actualizar.run(...camposAviso(o), o.id, o.titulo).changes), 0);
+    .reduce((total, o) => total + Number(actualizar.run(...camposAviso(o), o.titulo).changes), 0);
 }
 const booleano = (valor) => (valor === null || valor === undefined ? null : valor ? 1 : 0);
 
