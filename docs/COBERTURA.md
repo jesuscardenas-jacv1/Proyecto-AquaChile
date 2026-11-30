@@ -1,16 +1,16 @@
 # Cobertura de pruebas
 
 Evidencia de cobertura por capa para la rúbrica (meta: **85 % o más en cada capa**).
-Medido el 29-11-2026 sobre `main` + esta rama.
+Medido el 30-11-2026 sobre `main`.
 
 ## Resultado
 
 | Capa | Pruebas | Líneas | Funciones | Ramas | Herramienta |
 |---|---|---|---|---|---|
-| **Frontend** (React, `src/`) | 755 | **95,65 %** | **85,62 %** | **88,71 %** | Vitest + Testing Library, cobertura V8 |
-| **Backend** (Node/Express, `backend/src/`) | 242 | **93,06 %** | **92,19 %** | 81,51 % | `node:test`, cobertura V8 |
+| **Frontend** (React, `src/`) | 758 | **95,65 %** | **85,62 %** | **88,71 %** | Vitest + Testing Library, cobertura V8 |
+| **Backend** (Node/Express, `backend/src/`) | 243 | **93,35 %** | **92,33 %** | 81,68 % | `node:test`, cobertura V8 |
 
-Las líneas y las funciones superan el 85 % en las dos capas. En el backend, las ramas quedan en 81,5 %. La mayor
+Las líneas y las funciones superan el 85 % en las dos capas. En el backend, las ramas quedan en 81,7 %. La mayor
 parte de lo que falta está en `agente/herramientas.js` (Marea), en las rutas de IA y en los proveedores externos
 (Drive, Graph, Azure Speech), cuyos caminos de error dependen de servicios reales.
 
