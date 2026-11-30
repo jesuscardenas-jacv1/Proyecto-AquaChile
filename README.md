@@ -12,6 +12,9 @@ una oferta hasta que se envía su informe psicolaboral.
 | **Portal de empleo** | <https://jesuscardenas-jacv1.github.io/Proyecto-AquaChile/trabaja-con-nosotros> |
 | **API** | <https://aquachile-psicolaboral-api.azurewebsites.net/api> |
 
+**Documentos del encargo:** [Manual de usuario](docs/MANUAL_USUARIO.md) · [Documento técnico](docs/DOCUMENTO_TECNICO.md) ·
+[Informe de pruebas](docs/INFORME_PRUEBAS.md) · [Cobertura](docs/COBERTURA.md) · Swagger en `/api/docs`.
+
 ## Cómo funciona
 
 1. **Postulante:** postula sin iniciar sesión en el portal **Trabaja con nosotros** y adjunta su CV.
@@ -266,12 +269,12 @@ npm --prefix backend run test:reuniones          # Google Calendar y Teams con r
 npm --prefix backend run test:agente             # Marea (BD temporal, sin IA)
 ```
 
-Resultados al 29-11-2026 (detalle y cómo reproducirlos en [docs/COBERTURA.md](docs/COBERTURA.md)):
+Resultados al 30-11-2026 (detalle y cómo reproducirlos en [docs/COBERTURA.md](docs/COBERTURA.md)):
 
 | Capa | Pruebas | Líneas | Funciones | Ramas |
 | --- | --- | --- | --- | --- |
-| Frontend (Vitest, v8) | 755 | 95,65 % | 85,62 % | 88,71 % |
-| Backend (node:test, v8) | 242 | 93,06 % | 92,19 % | 81,51 % |
+| Frontend (Vitest, v8) | 758 | 95,65 % | 85,62 % | 88,71 % |
+| Backend (node:test, v8) | 243 | 93,35 % | 92,33 % | 81,68 % |
 
 ```bash
 npm run cobertura        # las dos capas; falla si bajan del mínimo (85 %, ramas del backend 80 %)
