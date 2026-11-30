@@ -2644,3 +2644,20 @@ body,
 .aviso-tiempo-real .btn {
   border-radius: 2px;
 }
+
+/* ---------- Planner: cabecera de cada carril en pizarra, para distinguir las etapas ---------- */
+.planner-columna-cabecera {
+  margin: -0.75rem -0.75rem 0.75rem;
+  padding: 0.6rem 0.75rem;
+  background-color: var(--ac-pizarra);
+  border-radius: 2px 2px 0 0;
+}
+.planner-columna-cabecera h2,
+.planner-columna-cabecera i {
+  color: #ffffff !important;
+}
+.app-principal .planner-columna-cabecera .planner-contador {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: var(--ac-pizarra-oscuro);
+}
