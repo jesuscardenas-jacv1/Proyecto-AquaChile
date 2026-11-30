@@ -54,6 +54,34 @@ describe('Portal "Trabaja con nosotros"', () => {
     await usuario.click(screen.getByRole('link', { name: /ver oferta técnico eléctrico/i }));
     expect(screen.getByRole('heading', { level: 1, name: 'Técnico Eléctrico - Puerto Natales' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Postula a esta oferta' })).toBeInTheDocument();
+    // Sin sueldo informado se muestra "A convenir"; modalidad y cupos por defecto.
+    expect(screen.getByText('Sueldo bruto: A convenir')).toBeInTheDocument();
+    expect(screen.getByText('1 vacante')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Funciones principales' })).toBeInTheDocument();
+    expect(screen.getByText('Mantener los equipos eléctricos')).toBeInTheDocument();
+  });
+
+  it('muestra modalidad, cupos, sueldo y beneficios de la oferta', () => {
+    const datos = structuredClone(datosPortal);
+    Object.assign(datos.ofertas[0], {
+      modalidad: 'Híbrida',
+      cupos: 3,
+      sueldoMin: 800000,
+      sueldoMax: 950000,
+      beneficios: ['Bono de turno'],
+    });
+    renderConContexto(
+      <Routes>
+        <Route path="/trabaja-con-nosotros/ofertas/:id" element={<PortalOferta subirCv={vi.fn()} />} />
+      </Routes>,
+      { ruta: `/trabaja-con-nosotros/ofertas/${datos.ofertas[0].id}`, datosIniciales: datos, usuario: null },
+    );
+
+    expect(screen.getByText(/· Híbrida/)).toBeInTheDocument();
+    expect(screen.getByText('3 vacantes')).toBeInTheDocument();
+    expect(screen.getByText('Sueldo bruto: $800.000 a $950.000')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Beneficios' })).toBeInTheDocument();
+    expect(screen.getByText('Bono de turno')).toBeInTheDocument();
   });
 
   it('muestra los errores si el formulario está incompleto', async () => {

@@ -4,6 +4,7 @@ import { useDatos } from '../../datos/DatosContext';
 import { AREAS_OFERTA } from '../../datos/demoPostulaciones';
 import { filtrarOfertas } from '../../dominio/postulaciones';
 import { formatearFecha } from '../../dominio/formateo';
+import { textoCupos } from '../../dominio/ofertas';
 import EstadoVacio from '../../componentes/comunes/EstadoVacio';
 
 /** Portal público: ofertas laborales abiertas de AquaChile, filtrables por área. */
@@ -84,6 +85,10 @@ export default function PortalOfertas() {
                   <p className="small text-secondary mb-0">
                     <i className="bi bi-geo-alt me-1" aria-hidden="true" />
                     {oferta.ubicacion} · {oferta.region}
+                  </p>
+                  <p className="small text-secondary mb-0">
+                    <i className="bi bi-briefcase me-1" aria-hidden="true" />
+                    {oferta.modalidad ?? 'Presencial'} · {textoCupos(oferta.cupos ?? 1)}
                   </p>
                   <p className="small text-secondary mb-0">
                     <i className="bi bi-calendar3 me-1" aria-hidden="true" />

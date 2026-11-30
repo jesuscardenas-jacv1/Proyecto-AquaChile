@@ -3,12 +3,175 @@
  * el 20-11-2026, para que el análisis de CV compare contra requisitos verdaderos del cargo.
  * - Los requisitos se copian del aviso (solo se corrigen erratas). Los que el aviso marca como
  *   deseables empiezan con "Deseable:" (así los pesa backend/src/ia/cumplimiento.js).
- * - La descripción resume el objetivo y las funciones del aviso. Sin beneficios ni datos de personas.
+ * - La descripción resume el objetivo del aviso; las funciones vienen del descriptor del cargo. Sin datos de personas.
  * - `idPortal` es el ID del aviso en el portal de AquaChile, para rastrear la fuente.
  * Los ids parten en 9 para no chocar con las ofertas ficticias (1-8), que quedan cerradas.
  */
 
-const oferta = (id, datos) => ({ id, estado: 'Abierta', jornada: 'Jornada completa', ...datos });
+/** Funciones principales por cargo: los resultados principales de su descriptor (backend/scripts/datos-descriptores-portal.js). */
+const FUNCIONES = {
+  'Planificador Mantenimiento Producción': [
+    'Elaborar el plan semanal de mantención preventiva en SAP PM y entregarlo a cada supervisor de centro',
+    'Registrar, priorizar y hacer seguimiento a los avisos de mantención correctiva',
+    'Gestionar con Abastecimiento la compra y disponibilidad de repuestos, insumos y servicios externos',
+    'Coordinar el lavado, reparación y certificación de redes según la normativa vigente',
+    'Controlar los costos de mantención frente al presupuesto y explicar las desviaciones',
+    'Emitir el reporte mensual de mantenciones realizadas, pendientes e indicadores de cumplimiento',
+  ],
+  Trainee: [
+    'Participar en la rotación por las áreas definidas en el programa (producción, planta, comercial u otras)',
+    'Desarrollar y presentar un proyecto de mejora en cada rotación, con objetivos e indicadores definidos',
+    'Analizar datos de gestión y preparar informes para la jefatura del área',
+    'Cumplir el plan de formación y las reuniones de seguimiento con su líder',
+  ],
+  'Práctica profesional': [
+    'Desarrollar el proyecto o las tareas del plan de práctica acordado con su supervisor',
+    'Registrar avances y presentar un informe final con resultados y recomendaciones',
+    'Cumplir los procedimientos de seguridad, calidad e inocuidad del lugar de trabajo',
+  ],
+  'Monitor Control Calidad': [
+    'Tomar muestras de materia prima, producto en proceso y producto terminado según el plan de muestreo',
+    'Completar y mantener al día las planillas de control de calidad, temperaturas y trazabilidad',
+    'Verificar el cumplimiento de los POS y de la higiene de personal, equipos y superficies',
+    'Controlar la cadena de frío en las etapas del proceso y en el almacenamiento',
+    'Informar de inmediato a su supervisor las desviaciones detectadas y registrar las acciones correctivas',
+  ],
+  'Asistente Laboratorio': [
+    'Realizar los análisis físicos de materias primas y producto terminado según los procedimientos del laboratorio',
+    'Tomar muestras de producto, agua y superficies y enviarlas al laboratorio externo con su documentación',
+    'Registrar los resultados en las planillas y sistemas definidos e informar los valores fuera de especificación',
+    'Mantener limpios, ordenados y calibrados los equipos e instrumentos del laboratorio',
+    'Controlar el stock de reactivos e insumos del laboratorio y solicitar su reposición',
+  ],
+  'Analista Operaciones': [
+    'Planificar y hacer seguimiento a la instalación de estructuras flotantes, fondeos y redes de cada centro',
+    'Controlar los trabajos de contratistas (buceo, fondeo, lavado de redes) y su cumplimiento de contrato',
+    'Mantener al día la documentación legal y técnica de las instalaciones (certificaciones, informes, permisos)',
+    'Registrar en SAP los servicios, materiales y costos asociados a cada operación',
+    'Elaborar reportes de avance e indicadores de las operaciones',
+  ],
+  'Operador Máquina': [
+    'Preparar, poner en marcha y regular las máquinas según el producto y el programa del turno',
+    'Controlar durante el turno los parámetros de operación y la calidad del producto que sale de la máquina',
+    'Detectar fallas, realizar ajustes menores y coordinar con Mantenimiento las reparaciones',
+    'Realizar la limpieza y sanitización de las máquinas según los procedimientos de higiene',
+    'Registrar detenciones, fallas y producción en las planillas o sistemas definidos',
+  ],
+  'Técnico Mantenimiento Junior': [
+    'Ejecutar las órdenes de mantención preventiva asignadas en el turno',
+    'Atender las fallas de máquinas y equipos y dejarlos operativos con seguridad',
+    'Registrar los trabajos realizados, repuestos usados y tiempos en el sistema de mantenimiento',
+    'Aplicar los procedimientos de bloqueo, seguridad e higiene en cada intervención',
+    'Apoyar a los técnicos con más experiencia en trabajos mayores',
+  ],
+  'Líder Reclutamiento y Selección': [
+    'Levantar y validar con el cliente interno el perfil y el descriptor de cada cargo a cubrir',
+    'Definir y gestionar las fuentes de reclutamiento (portal, redes, bolsas de empleo, referidos)',
+    'Liderar entrevistas por competencias y coordinar las evaluaciones psicolaborales',
+    'Coordinar con las áreas la oferta, la contratación y la inducción de las personas seleccionadas',
+    'Monitorear y reportar los indicadores del proceso (tiempo de cierre, fuentes, rotación temprana)',
+    'Velar por la confidencialidad de la información de los postulantes y la no discriminación en el proceso',
+  ],
+  'Monitor Control Producción': [
+    'Distribuir la materia prima a las líneas con PDA y registrar los lotes en el sistema productivo',
+    'Controlar balanzas y pesajes en las etapas definidas del proceso',
+    'Medir los rendimientos en las líneas de eviscerado y filete según el procedimiento',
+    'Informar diferencias o inconsistencias de información a su coordinador',
+  ],
+  'Experto Prevención de Riesgos': [
+    'Diseñar, implementar y controlar el programa anual de seguridad y salud ocupacional de la planta',
+    'Investigar los accidentes e incidentes y hacer seguimiento a las medidas correctivas',
+    'Asesorar a jefaturas y supervisores en la identificación de peligros y el control de riesgos',
+    'Liderar auditorías internas y acompañar las fiscalizaciones de la autoridad',
+    'Gestionar el Comité Paritario, las capacitaciones y la entrega de elementos de protección personal',
+    'Reportar los indicadores de seguridad a la gerencia',
+  ],
+  'Supervisor Calidad': [
+    'Programar y supervisar el trabajo de los monitores de calidad en el turno',
+    'Supervisar el control bacteriológico de superficies, agua y producto',
+    'Verificar los registros de POS y del plan HACCP y hacer seguimiento a las acciones correctivas',
+    'Atender auditorías de clientes, certificadoras y de la autoridad sanitaria',
+    'Capacitar al personal de planta en buenas prácticas e inocuidad',
+    'Reportar los indicadores de calidad a su jefatura y a Producción',
+  ],
+  'Técnico Cosecha': [
+    'Supervisar la descarga de los wellboat y el traspaso de los peces a las piscinas de acopio',
+    'Controlar el acondicionamiento y los parámetros de agua de las piscinas de acopio',
+    'Ingresar los datos de trazabilidad de cada cosecha en el sistema',
+    'Coordinar al equipo de cosecha y el abastecimiento de peces a la línea de proceso',
+    'Informar mortalidades, desviaciones y eventos de seguridad a su jefatura',
+  ],
+  'Coordinador Operaciones': [
+    'Coordinar las faenas de instalación, mantención y retiro de estructuras y redes en los centros',
+    'Liderar y asignar el trabajo de los equipos propios y de contratistas en terreno',
+    'Verificar el estado de las estructuras flotantes y redes y gestionar las mantenciones necesarias',
+    'Controlar el cumplimiento de la normativa de lavado y manejo de redes',
+    'Reportar avance, incidentes e indicadores de las operaciones a su jefatura',
+  ],
+  'Jefe Control Producción': [
+    'Liderar al equipo de control de producción y asegurar el registro completo de la información de cada turno',
+    'Generar y publicar los indicadores de producción, rendimiento y productividad (KPI)',
+    'Detectar inconsistencias de información y coordinar su corrección con las áreas',
+    'Administrar el software productivo: parámetros, usuarios y conciliación con el ERP',
+    'Reportar los resultados de la planta a gerencia y a las áreas corporativas',
+  ],
+  'Analista Control Producción': [
+    'Registrar y validar la información productiva en las plataformas de SERNAPESCA dentro de los plazos',
+    'Conciliar los stocks de producción entre el ERP (SAP) y el software productivo (Innova)',
+    'Detectar e informar diferencias de información y apoyar su corrección',
+    'Preparar reportes e indicadores de producción para la jefatura',
+  ],
+  'Jefe Turno': [
+    'Organizar al personal y las líneas del turno según el programa de producción',
+    'Controlar durante el turno los rendimientos, la productividad y la calidad del producto',
+    'Coordinar con Calidad, Mantenimiento, Frigorífico y Control de Producción la solución de problemas',
+    'Velar por el cumplimiento de las normas de seguridad, inocuidad y trazabilidad del turno',
+    'Liderar y desarrollar a los supervisores y al personal del turno',
+    'Reportar los resultados del turno e informar las desviaciones con sus causas',
+  ],
+  'Técnico Mantenimiento Proceso': [
+    'Ejecutar el plan de mantención preventiva y predictiva de los equipos de proceso',
+    'Diagnosticar y reparar fallas mecánicas, eléctricas y neumáticas en el turno',
+    'Registrar las intervenciones y proponer acciones para fallas repetitivas',
+    'Aplicar los procedimientos de bloqueo, seguridad e higiene en cada intervención',
+    'Orientar a los técnicos junior en los trabajos del turno',
+  ],
+  'Coordinador Rendimiento y Mejora Continua': [
+    'Coordinar y programar el trabajo de los monitores de control de producción',
+    'Analizar los rendimientos por línea, producto y turno, e identificar las pérdidas',
+    'Proponer y hacer seguimiento a mejoras en cortes de filete y producto entero',
+    'Validar la información de rendimiento en SAP e Innova',
+    'Reportar los indicadores de rendimiento y el avance de las mejoras',
+  ],
+  'Planificador Producción': [
+    'Elaborar el programa de producción semanal y diario por línea y producto',
+    'Coordinar con Cosecha, Abastecimiento y Comercial la disponibilidad de materia prima e insumos',
+    'Controlar el avance del programa y ajustarlo ante cambios o contingencias',
+    'Reportar el cumplimiento del programa y sus desviaciones',
+  ],
+  'Supervisor de Patio': [
+    'Supervisar los servicios externos del área (transporte, retiro de residuos, aseo exterior)',
+    'Gestionar el ingreso, almacenamiento y entrega de insumos en el área de Patio',
+    'Controlar los movimientos internos de materiales y desechos, y emitir las guías de despacho',
+    'Supervisar el funcionamiento de las instalaciones de riles y coordinar su mantención',
+    'Registrar las operaciones en SAP y reportar a su jefatura',
+  ],
+};
+
+/**
+ * Los avisos no publican sueldo ni cupos: el sueldo queda "A convenir" y cada aviso cuenta como 1 vacante.
+ * Todas las ofertas son presenciales (plantas, centros de cultivo u oficina).
+ */
+const oferta = (id, datos) => ({
+  id,
+  estado: 'Abierta',
+  jornada: 'Jornada completa',
+  modalidad: 'Presencial',
+  cupos: 1,
+  funciones: FUNCIONES[datos.cargo] ?? [],
+  beneficios: [],
+  ...datos,
+});
 
 export const ofertasAquaChile = [
   oferta(9, {

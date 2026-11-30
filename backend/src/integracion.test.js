@@ -1074,6 +1074,7 @@ describe('API integrada (Hito 2)', () => {
       region: 'Los Lagos',
       descripcion: 'Oferta ficticia de prueba.',
       requisitos: [' Licencia B ', ''],
+      funciones: [' Operar la línea de proceso ', ''],
     };
     const postulante = {
       nombre: 'Postulante Ficticio',
@@ -1109,7 +1110,34 @@ describe('API integrada (Hito 2)', () => {
     assert.equal(publicada.datos.oferta.estado, 'Abierta');
     assert.ok(publicada.datos.oferta.fechaPublicacion);
     assert.deepEqual(publicada.datos.oferta.requisitos, ['Licencia B']);
+    assert.deepEqual(publicada.datos.oferta.funciones, ['Operar la línea de proceso']);
+    // Sin datos del aviso: presencial, 1 cupo, sin beneficios y sueldo "a convenir" (null).
+    assert.deepEqual(
+      (({ modalidad, cupos, beneficios, sueldoMin, sueldoMax }) => ({ modalidad, cupos, beneficios, sueldoMin, sueldoMax }))(publicada.datos.oferta),
+      { modalidad: 'Presencial', cupos: 1, beneficios: [], sueldoMin: null, sueldoMax: null },
+    );
     assert.equal((await pedir(`/ofertas/${id}`)).status, 200);
+
+    // Datos del aviso: se validan y el portal los recibe.
+    const conAviso = { ...completa, modalidad: 'Híbrida', cupos: 3, sueldoMin: 800000, sueldoMax: 950000, beneficios: ['Bono de turno'] };
+    for (const [cambio, mensaje] of [
+      [{ modalidad: 'A distancia' }, /modalidad/],
+      [{ cupos: 0 }, /cupos/],
+      [{ cupos: 1.5 }, /cupos/],
+      [{ sueldoMin: 'mucho' }, /sueldo/],
+      [{ sueldoMin: 1000000, sueldoMax: 900000 }, /mínimo no puede ser mayor/],
+      [{ funciones: [] }, /función principal/],
+    ]) {
+      const rechazo = await pedir(`/ofertas/${id}`, { rol: 'analista', metodo: 'PUT', cuerpo: { ...conAviso, ...cambio } });
+      assert.equal(rechazo.status, 400, JSON.stringify(cambio));
+      assert.match(rechazo.datos.error, mensaje);
+    }
+    assert.equal((await pedir(`/ofertas/${id}`, { rol: 'analista', metodo: 'PUT', cuerpo: conAviso })).status, 200);
+    const publica = (await pedir(`/ofertas/${id}`)).datos.oferta;
+    assert.deepEqual(
+      [publica.modalidad, publica.cupos, publica.sueldoMin, publica.sueldoMax, publica.beneficios],
+      ['Híbrida', 3, 800000, 950000, ['Bono de turno']],
+    );
 
     // Publicada debe seguir completa y no vuelve a borrador.
     assert.equal((await pedir(`/ofertas/${id}`, { rol: 'analista', metodo: 'PUT', cuerpo: { titulo: 'Solo título' } })).status, 400);
@@ -1126,6 +1154,28 @@ describe('API integrada (Hito 2)', () => {
     // El administrador también gestiona; una oferta inexistente responde 404.
     assert.equal((await pedir('/ofertas/gestion', { rol: 'admin' })).status, 200);
     assert.equal((await pedir('/ofertas/999999', { rol: 'analista', metodo: 'PUT', cuerpo: completa })).status, 404);
+  });
+
+  it('completa los datos del aviso en las ofertas de la semilla sin pisar lo editado', async () => {
+    const db = require('./bd/conexion');
+    const { completarOfertasSemilla } = require('./bd/semilla');
+    const leer = (id) => db.prepare('SELECT titulo, funciones, modalidad, cupos FROM ofertas WHERE id = ?').get(id);
+    const original = leer(9);
+    assert.notEqual(original.funciones, '[]');
+
+    // Como una BD de antes del cambio: la oferta 9 sin funciones; la 10 con otro título (editada).
+    db.prepare("UPDATE ofertas SET funciones = '[]', cupos = 1 WHERE id = 9").run();
+    const titulo10 = leer(10).titulo;
+    db.prepare("UPDATE ofertas SET funciones = '[]', titulo = 'Editada por el analista' WHERE id = 10").run();
+    try {
+      assert.equal(await completarOfertasSemilla(), 1);
+      assert.deepEqual(leer(9), original);
+      assert.equal(leer(10).funciones, '[]');
+      assert.equal(await completarOfertasSemilla(), 0);
+    } finally {
+      db.prepare('UPDATE ofertas SET titulo = ? WHERE id = 10').run(titulo10);
+      await completarOfertasSemilla();
+    }
   });
 
   it('crea la carpeta de la solicitud al pedirla para abrirla', async () => {

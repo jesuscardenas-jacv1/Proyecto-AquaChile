@@ -26,6 +26,10 @@ const CAMPOS_PARA_PUBLICAR = {
   descripcion: 'Describe el cargo.',
 };
 
+const MODALIDADES = ['Presencial', 'Híbrida', 'Remota'];
+const CUPOS_MAXIMOS = 50;
+const SUELDO_MAXIMO = 20000000;
+
 const texto = (valor) => (typeof valor === 'string' ? valor.trim() : '');
 const hoy = () => new Date().toISOString().slice(0, 10);
 const obtener = (id) => db.prepare('SELECT * FROM ofertas WHERE id = ?').get(id);
@@ -33,8 +37,16 @@ const obtener = (id) => db.prepare('SELECT * FROM ofertas WHERE id = ?').get(id)
 const eventoOferta = (tipo, id, req) =>
   registrarEvento({ tipo, entidad: 'oferta', entidadId: id, usuario: req.usuario.nombre, detalle: obtener(Number(id))?.titulo });
 
-const limpiarRequisitos = (requisitos) =>
-  Array.isArray(requisitos) ? requisitos.map(texto).filter(Boolean) : [];
+const limpiarLista = (lista) => (Array.isArray(lista) ? lista.map(texto).filter(Boolean) : []);
+
+/** Monto en pesos: vacío queda null ("A convenir"); lo que no es número queda NaN para rechazarlo. */
+function monto(valor) {
+  if (valor === null || valor === undefined || valor === '') return null;
+  const numero = Number(valor);
+  return Number.isFinite(numero) ? Math.round(numero) : NaN;
+}
+
+const enteroONan = (valor) => (valor === undefined || valor === null || valor === '' ? 1 : Number(valor));
 
 /** Campos editables, limpios y con los nombres del cliente. */
 function leerCampos(cuerpo = {}) {
@@ -46,17 +58,38 @@ function leerCampos(cuerpo = {}) {
     ubicacion: texto(cuerpo.ubicacion),
     region: texto(cuerpo.region),
     descripcion: texto(cuerpo.descripcion),
-    requisitos: limpiarRequisitos(cuerpo.requisitos),
+    requisitos: limpiarLista(cuerpo.requisitos),
+    funciones: limpiarLista(cuerpo.funciones),
+    beneficios: limpiarLista(cuerpo.beneficios),
     jornada: texto(cuerpo.jornada) || 'Jornada completa',
+    modalidad: texto(cuerpo.modalidad) || 'Presencial',
+    cupos: enteroONan(cuerpo.cupos),
+    sueldoMin: monto(cuerpo.sueldoMin),
+    sueldoMax: monto(cuerpo.sueldoMax),
   };
 }
+
+/** Modalidad, cupos, funciones, beneficios y sueldo, en el orden de las columnas. */
+const camposNuevos = (c) => [c.modalidad, c.cupos, JSON.stringify(c.funciones), JSON.stringify(c.beneficios), c.sueldoMin, c.sueldoMax];
 
 /** Un borrador solo necesita título; lo que ve el público debe estar completo. */
 function validar(campos, { completa }) {
   if (campos.titulo.length < 3) return 'El título debe tener al menos 3 caracteres.';
+  if (!MODALIDADES.includes(campos.modalidad)) return `La modalidad debe ser ${MODALIDADES.join(', ')}.`;
+  if (!Number.isInteger(campos.cupos) || campos.cupos < 1 || campos.cupos > CUPOS_MAXIMOS) {
+    return `Los cupos deben ser un número entero entre 1 y ${CUPOS_MAXIMOS}.`;
+  }
+  const { sueldoMin, sueldoMax } = campos;
+  if ([sueldoMin, sueldoMax].some((valor) => valor !== null && (Number.isNaN(valor) || valor <= 0 || valor > SUELDO_MAXIMO))) {
+    return 'El sueldo debe ser un monto en pesos mayor que cero.';
+  }
+  if (sueldoMin !== null && sueldoMax !== null && sueldoMin > sueldoMax) {
+    return 'El sueldo mínimo no puede ser mayor que el máximo.';
+  }
   if (!completa) return null;
   const faltante = Object.keys(CAMPOS_PARA_PUBLICAR).find((campo) => !campos[campo]);
-  return faltante ? CAMPOS_PARA_PUBLICAR[faltante] : null;
+  if (faltante) return CAMPOS_PARA_PUBLICAR[faltante];
+  return campos.funciones.length ? null : 'Indica al menos una función principal del cargo.';
 }
 
 /** GET /api/ofertas — ofertas publicadas y abiertas, las más recientes primero. */
@@ -104,8 +137,9 @@ router.post('/', autenticar, requerirRol('analista'), (req, res) => {
     .prepare(
       `INSERT INTO ofertas (
         titulo, area, cargo, familia_cargo, ubicacion, region, fecha_publicacion,
-        descripcion, requisitos, jornada, estado, publicada
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Abierta', ?)`,
+        descripcion, requisitos, jornada, estado, publicada,
+        modalidad, cupos, funciones, beneficios, sueldo_min, sueldo_max
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Abierta', ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       campos.titulo,
@@ -119,6 +153,7 @@ router.post('/', autenticar, requerirRol('analista'), (req, res) => {
       JSON.stringify(campos.requisitos),
       campos.jornada,
       publicar ? 1 : 0,
+      ...camposNuevos(campos),
     );
   if (publicar) eventoOferta('oferta_publicada', lastInsertRowid, req);
   res.status(201).json({ ok: true, oferta: formatearOfertaGestion(obtener(Number(lastInsertRowid))) });
@@ -142,7 +177,8 @@ router.put('/:id', autenticar, requerirRol('analista'), (req, res) => {
   db.prepare(
     `UPDATE ofertas SET
       titulo = ?, area = ?, cargo = ?, familia_cargo = ?, ubicacion = ?, region = ?,
-      descripcion = ?, requisitos = ?, jornada = ?, publicada = ?, fecha_publicacion = ?
+      descripcion = ?, requisitos = ?, jornada = ?, publicada = ?, fecha_publicacion = ?,
+      modalidad = ?, cupos = ?, funciones = ?, beneficios = ?, sueldo_min = ?, sueldo_max = ?
     WHERE id = ?`,
   ).run(
     campos.titulo,
@@ -156,6 +192,7 @@ router.put('/:id', autenticar, requerirRol('analista'), (req, res) => {
     campos.jornada,
     publicar ? 1 : 0,
     actual.fecha_publicacion || (publicar ? hoy() : ''),
+    ...camposNuevos(campos),
     id,
   );
   if (publicar && actual.publicada !== 1) eventoOferta('oferta_publicada', id, req);

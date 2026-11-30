@@ -20,7 +20,72 @@ export const AREAS_OFERTA = [
 
 export const ESTADOS_POSTULACION = ['Recibida', 'En evaluación', 'Descartada'];
 
-const oferta = (id, datos) => ({ id, estado: 'Abierta', jornada: 'Jornada completa', ...datos });
+/** Condiciones de las ofertas ficticias (modalidad, cupos, funciones, beneficios y sueldo), todas inventadas. */
+const CONDICIONES = {
+  1: {
+    cupos: 3,
+    sueldoMin: 750000,
+    sueldoMax: 900000,
+    funciones: ['Coordinar a los equipos de línea durante el turno', 'Controlar los estándares de calidad y seguridad', 'Registrar la producción del turno'],
+    beneficios: ['Bono de turno', 'Casino en planta', 'Transporte de acercamiento'],
+  },
+  2: {
+    sueldoMin: 950000,
+    sueldoMax: 1150000,
+    funciones: ['Ejecutar la mantención eléctrica preventiva', 'Atender fallas eléctricas de equipos de planta', 'Registrar los trabajos en el sistema de mantención'],
+    beneficios: ['Bono de zona extrema', 'Seguro complementario de salud'],
+  },
+  3: {
+    sueldoMin: 1400000,
+    sueldoMax: 1700000,
+    funciones: ['Supervisar las faenas diarias del centro', 'Controlar alimentación y bienestar de los peces', 'Liderar al equipo del centro'],
+    beneficios: ['Sistema de turnos 7x7', 'Alimentación y alojamiento en el centro'],
+  },
+  4: {
+    cupos: 2,
+    sueldoMin: 700000,
+    sueldoMax: 850000,
+    funciones: ['Realizar análisis de laboratorio de muestras', 'Mantener calibrados los equipos', 'Registrar resultados en el sistema'],
+    beneficios: ['Bono de turno', 'Casino en planta'],
+  },
+  5: {
+    modalidad: 'Híbrida',
+    sueldoMin: 1300000,
+    sueldoMax: 1600000,
+    funciones: ['Hacer seguimiento a los indicadores de gestión', 'Analizar costos y desviaciones', 'Elaborar informes para gerencia'],
+    beneficios: ['Trabajo híbrido 3x2', 'Seguro complementario de salud', 'Aguinaldo de Fiestas Patrias y Navidad'],
+  },
+  6: {
+    sueldoMin: 1200000,
+    funciones: ['Ejecutar el programa de prevención de la planta', 'Investigar accidentes e incidentes', 'Capacitar al personal en seguridad'],
+    beneficios: ['Seguro complementario de salud', 'Bono anual por cumplimiento de metas'],
+  },
+  7: {
+    cupos: 2,
+    sueldoMin: 680000,
+    sueldoMax: 780000,
+    funciones: ['Operar la grúa horquilla en bodega y andenes', 'Revisar el equipo antes de cada turno', 'Registrar movimientos de carga'],
+    beneficios: ['Bono de turno', 'Transporte de acercamiento'],
+  },
+  8: {
+    modalidad: 'Remota',
+    funciones: ['Levantar requerimientos con los usuarios', 'Desarrollar mejoras a los sistemas internos', 'Resolver incidencias de aplicaciones'],
+    beneficios: ['Trabajo remoto', 'Bono de conectividad'],
+  },
+};
+
+const oferta = (id, datos) => ({
+  id,
+  estado: 'Abierta',
+  jornada: 'Jornada completa',
+  modalidad: 'Presencial',
+  cupos: 1,
+  sueldoMin: null,
+  sueldoMax: null,
+  beneficios: [],
+  ...CONDICIONES[id],
+  ...datos,
+});
 
 export const ofertasDemo = [
   oferta(1, {
