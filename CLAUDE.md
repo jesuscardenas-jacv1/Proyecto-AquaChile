@@ -209,7 +209,8 @@ npm run dev                  # frontend en http://localhost:5173
 npm run backend:migrar && npm run backend:semilla
 npm run backend:dev          # API en http://localhost:3001
 npm test                     # pruebas frontend (Vitest)
-npm run test:coverage        # cobertura (umbral 80 % líneas)
+npm run test:coverage        # cobertura frontend (umbral 85 %)
+npm run cobertura            # cobertura de las dos capas (docs/COBERTURA.md)
 npm --prefix backend run test:almacenamiento   # pruebas backend (node:test)
 npm --prefix backend run test:auth             # clave de sesiones (JWT_SECRETO)
 npm --prefix backend run test:roles            # permisos de los 4 roles (BD sembrada)
