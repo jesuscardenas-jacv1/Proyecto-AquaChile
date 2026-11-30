@@ -61,6 +61,32 @@ describe('documentación OpenAPI', () => {
     assert.equal((await json.json()).info.title, especificacion.info.title);
   });
 
+  it('cada ruta de la API está documentada (toda ruta nueva debe agregarse a Swagger)', () => {
+    // Prefijos tal como servidor.js monta cada archivo de rutas.
+    const servidor = fs.readFileSync(path.join(__dirname, '..', 'servidor.js'), 'utf8');
+    const archivos = Object.fromEntries(
+      [...servidor.matchAll(/const (\w+) = require\('\.\/(rutas\/[^']+)'\)/g)].map(([, variable, archivo]) => [variable, archivo]),
+    );
+    const montajes = [...servidor.matchAll(/app\.use\('\/api([^']*)',\s*(\w+)\)/g)].filter(([, , variable]) => archivos[variable]);
+    assert.ok(montajes.length >= 10, 'no se encontraron los montajes de rutas en servidor.js');
+
+    const documentadas = new Set(
+      Object.entries(especificacion.paths).flatMap(([ruta, metodos]) => Object.keys(metodos).map((metodo) => `${metodo.toUpperCase()} ${ruta}`)),
+    );
+    const sinDocumentar = montajes.flatMap(([, prefijo, variable]) =>
+      require(path.join('..', archivos[variable])).stack
+        .filter((capa) => capa.route)
+        .flatMap((capa) =>
+          Object.keys(capa.route.methods).map((metodo) => {
+            const ruta = `${prefijo}${capa.route.path}`.replace(/\/$/, '').replace(/:(\w+)/g, '{$1}');
+            return `${metodo.toUpperCase()} ${ruta}`;
+          }),
+        )
+        .filter((operacion) => !documentadas.has(operacion)),
+    );
+    assert.deepEqual(sinDocumentar, [], `rutas sin documentar en src/docs/openapi.js:\n${sinDocumentar.join('\n')}`);
+  });
+
   it('todas las rutas documentadas existen en la API (ninguna responde «Ruta no encontrada»)', async () => {
     for (const [ruta, metodos] of Object.entries(especificacion.paths)) {
       for (const [metodo, op] of Object.entries(metodos)) {

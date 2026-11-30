@@ -2,8 +2,9 @@
  * Documentación OpenAPI 3 de la API REST de AquaChile (Gestión Psicolaboral).
  * Se publica con Swagger UI en /api/docs y en JSON en /api/docs/openapi.json.
  *
- * Cubre las operaciones del flujo del caso: autenticación, ofertas, portal de postulación,
- * candidatos, solicitudes, Planner, evaluaciones, documentos, IA y Marea.
+ * Cubre todas las operaciones de la API: autenticación, ofertas, portal de postulación, candidatos,
+ * solicitudes, Planner, evaluaciones, documentos, cargos, notificaciones, entrevistas, IA, Marea y
+ * administración (las últimas en openapiComplementos.js). La prueba test:docs exige que cada ruta esté aquí.
  * Todos los ejemplos usan datos ficticios.
  */
 
@@ -675,5 +676,13 @@ const especificacion = {
     },
   },
 };
+
+// Operaciones complementarias (perfil, documentos, cargos, notificaciones, IA, administración…).
+const complementos = require('./openapiComplementos');
+
+especificacion.tags.push(...complementos.etiquetas);
+for (const [ruta, operaciones] of Object.entries(complementos.rutas)) {
+  especificacion.paths[ruta] = { ...especificacion.paths[ruta], ...operaciones };
+}
 
 module.exports = especificacion;
