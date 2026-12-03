@@ -14,8 +14,9 @@ import './marea.css';
 /**
  * Barra flotante de Marea, arriba al centro de todas las pantallas internas. Muestra el módulo que se
  * está viendo y los avisos nuevos; con un clic o Ctrl K abre el panel.
- * Al bajar por la página se recoge en una "isla" pequeña pegada al borde superior (como la del iPhone),
- * con el logo y la cantidad de avisos; al volver arriba o al pincharla se expande de nuevo.
+ * Al bajar por la página se recoge con una transición suave en una "isla" pequeña pegada al borde
+ * superior (como la del iPhone), con el logo y la cantidad de avisos. Con el cursor encima se expande
+ * y un clic abre el panel; al volver arriba de la página vuelve a ser la barra completa.
  * Marea necesita el backend (modo api): en modo local (GitHub Pages sin servidor) no se muestra.
  */
 export default function BarraMarea({ api = apiAgente }) {
@@ -101,15 +102,11 @@ export default function BarraMarea({ api = apiAgente }) {
         ref={refLanzador}
         type="button"
         className={`marea-lanzador marea-tema-${tema}${abierto ? ' marea-oculto' : ''}${minimizada ? ' marea-mini' : ''}`}
-        aria-haspopup={minimizada ? undefined : 'dialog'}
-        aria-expanded={minimizada ? undefined : abierto}
-        aria-label={
-          minimizada
-            ? `Mostrar Marea${noLeidas ? `. ${noLeidas} avisos nuevos` : ''}`
-            : `Abrir Marea, tu agente de reclutamiento${noLeidas ? `. ${noLeidas} avisos nuevos` : ''} (Ctrl K)`
-        }
-        // Minimizada, el primer clic solo la vuelve a mostrar; el siguiente abre el panel.
-        onClick={() => (minimizada ? setMinimizada(false) : setAbierto(true))}
+        aria-haspopup="dialog"
+        aria-expanded={abierto}
+        aria-label={`Abrir Marea, tu agente de reclutamiento${noLeidas ? `. ${noLeidas} avisos nuevos` : ''} (Ctrl K)`}
+        // También recogida como isla, un clic abre el panel directamente.
+        onClick={() => setAbierto(true)}
       >
         <LogoMarea tamano={34} />
         {minimizada && noLeidas === 0 && <span className="marea-isla-vivo" aria-hidden="true" />}
