@@ -5,7 +5,7 @@ import { useDatos } from '../../datos/DatosContext';
 import { apiAgente } from '../../servicios/apiAgente';
 import { obtenerToken } from '../../servicios/api';
 import { suscribirTiempoReal } from '../../servicios/tiempoReal';
-import { esAtajoMarea, guardarTema, leerTema, minimizarAlDesplazar, nombreModulo } from '../../dominio/marea';
+import { esAtajoMarea, guardarTema, leerTema, nombreModulo } from '../../dominio/marea';
 import PanelMarea from './PanelMarea';
 import LogoMarea from './LogoMarea';
 import AvisoEsquina from './AvisoEsquina';
@@ -14,9 +14,9 @@ import './marea.css';
 /**
  * Barra flotante de Marea, arriba al centro de todas las pantallas internas. Muestra el módulo que se
  * está viendo y los avisos nuevos; con un clic o Ctrl K abre el panel.
- * Al bajar por la página se recoge con una transición suave en una "isla" pequeña pegada al borde
- * superior (como la del iPhone), con el logo y la cantidad de avisos. Con el cursor encima se expande
- * y un clic abre el panel; al volver arriba de la página vuelve a ser la barra completa.
+ * Descansa recogida en una "isla" pequeña pegada al borde superior (como la del iPhone), con el logo y
+ * la cantidad de avisos, para no distraer. Con el cursor encima (o el foco del teclado) se expande con
+ * una transición suave y un clic, o Ctrl K, abre el panel.
  * Marea necesita el backend (modo api): en modo local (GitHub Pages sin servidor) no se muestra.
  */
 export default function BarraMarea({ api = apiAgente }) {
@@ -27,7 +27,8 @@ export default function BarraMarea({ api = apiAgente }) {
   const [noLeidas, setNoLeidas] = useState(0);
   const [tema, setTema] = useState(leerTema);
   const [aviso, setAviso] = useState('');
-  const [minimizada, setMinimizada] = useState(false);
+  // Marea descansa siempre recogida como isla; con el cursor encima se expande y un clic abre el panel.
+  const minimizada = true;
   const refLanzador = useRef(null);
   const cerrarAviso = useCallback(() => setAviso(''), []);
   const disponible = modo === 'api' && Boolean(usuarioActual) && Boolean(obtenerToken());
@@ -58,24 +59,6 @@ export default function BarraMarea({ api = apiAgente }) {
     document.addEventListener('keydown', alPresionarTecla);
     return () => document.removeEventListener('keydown', alPresionarTecla);
   }, [disponible, abierto]);
-
-  // Al bajar con la rueda (en la página o en una lista) la barra se minimiza para no estorbar.
-  // Se escucha en captura porque el evento scroll no sube desde las listas internas.
-  useEffect(() => {
-    if (!disponible) return undefined;
-    const posiciones = new WeakMap();
-    const alDesplazar = (evento) => {
-      const elemento = evento.target === document ? document.scrollingElement : evento.target;
-      if (!elemento || elemento.closest?.('.marea-capa')) return;
-      const y = elemento.scrollTop;
-      const anterior = posiciones.get(elemento) ?? 0;
-      posiciones.set(elemento, y);
-      const esPagina = elemento === document.scrollingElement;
-      setMinimizada((actual) => minimizarAlDesplazar({ y, anterior, minimizada: actual, esPagina }));
-    };
-    document.addEventListener('scroll', alDesplazar, { capture: true, passive: true });
-    return () => document.removeEventListener('scroll', alDesplazar, { capture: true });
-  }, [disponible]);
 
   if (!disponible) return null;
 
