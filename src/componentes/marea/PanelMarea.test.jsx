@@ -23,6 +23,7 @@ describe('PanelMarea', () => {
     expect(screen.getByRole('dialog', { name: 'Marea' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Hola, Ignacia\. Soy Marea/ })).toBeInTheDocument();
     expect(screen.getByText('leyendo: Planner')).toBeInTheDocument();
+    expect(screen.getByText('Fase experimental')).toHaveAttribute('title', expect.stringMatching(/experimental/));
     expect(screen.getByRole('button', { name: /Agenda y Google Meet/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Análisis de CV/ })).toBeNull();
     expect(screen.getByText('Nuevo módulo')).toBeInTheDocument();
