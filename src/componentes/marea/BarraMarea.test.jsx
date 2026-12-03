@@ -67,22 +67,16 @@ describe('BarraMarea', () => {
     expect(screen.getByRole('button', { name: /Abrir Marea/, hidden: true })).toHaveClass('marea-tema-oscuro');
   });
 
-  it('al bajar se recoge como isla con los avisos y un clic abre el panel', async () => {
+  it('descansa recogida como isla con los avisos y un clic abre el panel', async () => {
     const usuario = userEvent.setup();
     renderBarra(crearApi(2));
     const barra = await screen.findByRole('button', { name: /Abrir Marea/ });
-
-    // Una lista de la pantalla (p. ej. una columna del Planner) baja 400 px.
-    const lista = document.body.appendChild(document.createElement('div'));
-    Object.defineProperty(lista, 'scrollTop', { value: 400, configurable: true });
-    fireEvent.scroll(lista);
-    await waitFor(() => expect(barra).toHaveClass('marea-mini'));
+    expect(barra).toHaveClass('marea-mini');
     expect(barra.closest('.marea-zona')).toHaveClass('marea-zona-isla');
-    expect(barra.querySelector('.marea-isla-avisos')).toHaveTextContent('2');
+    await waitFor(() => expect(barra.querySelector('.marea-isla-avisos')).toHaveTextContent('2'));
 
     await usuario.click(barra);
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
-    lista.remove();
   });
 
   it('actualiza la insignia cuando llega un aviso en tiempo real', async () => {

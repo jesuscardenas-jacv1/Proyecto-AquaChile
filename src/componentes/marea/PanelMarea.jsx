@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import TarjetaConexion from './TarjetaConexion';
 import OndasMarea from './OndasMarea';
 import LogoMarea from './LogoMarea';
+import TituloEscrito from './TituloEscrito';
 import ChipsOpciones from './ChipsOpciones';
 import TarjetaHoras from './TarjetaHoras';
 import TarjetaConfirmacion from './TarjetaConfirmacion';
@@ -287,9 +288,13 @@ export default function PanelMarea({
           <div ref={refConversacion} className="marea-conversacion" aria-live="polite">
             {mensajes.length === 0 && (
               <div className="marea-bienvenida">
-                <h3>
-                  Hola, {primerNombre(usuario.nombre)}. Soy <em>Marea</em>, tu agente de reclutamiento.
-                </h3>
+                <TituloEscrito
+                  partes={[
+                    { texto: `Hola, ${primerNombre(usuario.nombre)}. Soy ` },
+                    { texto: 'Marea', destacado: true },
+                    { texto: ', tu agente de reclutamiento.' },
+                  ]}
+                />
                 {noLeidas > 0 ? (
                   <p>
                     <button type="button" className="marea-enlace" onClick={() => setCampanaAbierta(true)}>
