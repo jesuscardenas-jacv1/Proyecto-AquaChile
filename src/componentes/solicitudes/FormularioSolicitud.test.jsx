@@ -3,6 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi, beforeAll } from 'vitest';
 import FormularioSolicitud from './FormularioSolicitud';
 
+/** Abre la ventana de candidatos, escribe el nombre y presiona Enter (elige el registrado o registra uno nuevo). */
+async function escribirCandidato(usuario, nombre) {
+  await usuario.click(screen.getByLabelText('Candidato/a *'));
+  await usuario.type(screen.getByRole('searchbox', { name: 'Buscar candidato/a' }), `${nombre}{Enter}`);
+}
+
+
 const candidatos = [
   {
     id: 1,
@@ -59,7 +66,7 @@ describe('FormularioSolicitud', () => {
     const usuario = userEvent.setup();
     renderFormulario();
 
-    await usuario.type(screen.getByLabelText('Candidato/a *'), 'maría gonzález');
+    await escribirCandidato(usuario, 'maría gonzález');
 
     expect(screen.getByText(/candidato\/a registrado\/a: maria@correo\.cl/i)).toBeInTheDocument();
     expect(within(grupo(/origen/i)).getByRole('radio', { name: 'Interno' })).toBeChecked();
@@ -260,7 +267,7 @@ describe('FormularioSolicitud', () => {
     renderFormulario({ alGuardar });
 
     await elegir(usuario, /reclutador/i, 'Carolina Muñoz');
-    await usuario.type(screen.getByLabelText('Candidato/a *'), 'María González');
+    await escribirCandidato(usuario, 'María González');
     await completarCargo(usuario);
     await usuario.type(screen.getByLabelText(/aspectos a indagar/i), 'Indagar en liderazgo');
     await usuario.click(screen.getByRole('button', { name: /enviar solicitud/i }));
@@ -291,7 +298,7 @@ describe('FormularioSolicitud', () => {
     renderFormulario({ alGuardar });
 
     await elegir(usuario, /reclutador/i, 'Javiera Soto');
-    await usuario.type(screen.getByLabelText('Candidato/a *'), 'Pedro Soto');
+    await escribirCandidato(usuario, 'Pedro Soto');
     expect(screen.getByText(/se creará junto con la solicitud/i)).toBeInTheDocument();
     await elegir(usuario, /origen/i, 'Externo');
     await elegir(usuario, /referido/i, 'Sí');
@@ -380,7 +387,7 @@ describe('FormularioSolicitud: completar con IA desde el CV', () => {
 
     expect(alExtraerCv).toHaveBeenCalledWith(expect.objectContaining({ name: 'cv-ana.pdf' }));
     expect(await screen.findByText(/se completaron nombre, correo y teléfono desde el cv/i)).toBeInTheDocument();
-    expect(screen.getByLabelText('Candidato/a *')).toHaveValue('Ana Pérez Soto');
+    expect(screen.getByLabelText('Candidato/a *')).toHaveTextContent('Ana Pérez Soto');
     expect(screen.getByLabelText(/^correo/i)).toHaveValue('ana.perez@correo.cl');
     expect(screen.getByLabelText(/^teléfono/i)).toHaveValue('+56911112222');
   });
@@ -389,12 +396,12 @@ describe('FormularioSolicitud: completar con IA desde el CV', () => {
     const usuario = userEvent.setup();
     const alExtraerCv = vi.fn().mockResolvedValue({ nombre: 'Otro Nombre', correo: '', telefono: '', ciudad: '', resumen: '' });
     render(<FormularioSolicitud candidatos={[]} alGuardar={vi.fn()} alExtraerCv={alExtraerCv} />);
-    await usuario.type(screen.getByLabelText('Candidato/a *'), 'Ana Pérez');
+    await escribirCandidato(usuario, 'Ana Pérez');
 
     await usuario.upload(screen.getByLabelText(/cv para completar con ia/i), cvPdf());
 
     expect(await screen.findByText(/no tenía datos nuevos/i)).toBeInTheDocument();
-    expect(screen.getByLabelText('Candidato/a *')).toHaveValue('Ana Pérez');
+    expect(screen.getByLabelText('Candidato/a *')).toHaveTextContent('Ana Pérez');
   });
 
   it('muestra el error si la IA no puede leer el CV', async () => {

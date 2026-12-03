@@ -9,6 +9,13 @@ import { ProveedorAuth } from '../datos/AuthContext';
 import { apiDocumentos } from '../servicios/apiDocumentos';
 import { datosDePrueba, datosVacios } from '../pruebas/utilidades';
 
+/** Abre la ventana de candidatos, escribe el nombre y presiona Enter (elige el registrado o registra uno nuevo). */
+async function escribirCandidato(usuario, nombre) {
+  await usuario.click(screen.getByLabelText('Candidato/a *'));
+  await usuario.type(screen.getByRole('searchbox', { name: 'Buscar candidato/a' }), `${nombre}{Enter}`);
+}
+
+
 const DetalleFalso = () => {
   const { id } = useParams();
   const { obtenerSolicitud, obtenerCandidato } = useDatos();
@@ -60,7 +67,7 @@ const elegir = (usuario, nombreGrupo, opcion) =>
 
 async function completarSolicitud(usuario, nombreCandidato) {
   await elegir(usuario, /reclutador/i, 'Carolina Muñoz');
-  await usuario.type(screen.getByLabelText('Candidato/a *'), nombreCandidato);
+  await escribirCandidato(usuario, nombreCandidato);
   await usuario.type(screen.getByLabelText(/ubicación del cargo/i), 'Oficina Central');
   await usuario.selectOptions(screen.getByLabelText(/^ceco/i), 'A170010311');
   await usuario.selectOptions(screen.getByLabelText(/psicóloga responsable/i), 'Ignacia Valdés Ortiz');
@@ -79,10 +86,7 @@ describe('NuevaSolicitud', () => {
     renderNueva(datosDePrueba, { id: 1, nombre: 'Carolina Muñoz', rol: 'analista' });
     expect(screen.getByText('Carolina Muñoz', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: /reclutador/i })).toBeNull();
-    expect(screen.getByLabelText('Candidato/a *')).toHaveAttribute(
-      'placeholder',
-      'Buscar registrado o escribir uno nuevo',
-    );
+    expect(screen.getByLabelText('Candidato/a *')).toHaveTextContent('Buscar o elegir candidato/a');
   });
 
   it('el administrador elige a nombre de qué reclutador/a la pide', () => {
