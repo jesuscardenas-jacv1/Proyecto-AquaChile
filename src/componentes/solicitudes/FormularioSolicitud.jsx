@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ARCHIVOS_PERMITIDOS,
   CECOS,
@@ -19,6 +19,7 @@ import { normalizar } from '../../dominio/texto';
 import { hayErrores, seccionesDisponibles, validarFormularioSolicitud } from '../../dominio/validaciones';
 import Mensaje from '../comunes/Mensaje';
 import VentanaDocumento from './VentanaDocumento';
+import VentanaCandidatos from './VentanaCandidatos';
 import { apiDocumentos, documentoCargo, documentoCatalogo } from '../../servicios/apiDocumentos';
 
 const camposIniciales = () => ({
@@ -251,6 +252,8 @@ export default function FormularioSolicitud({
   const [documentoAbierto, setDocumentoAbierto] = useState(null);
   const [leyendoCv, setLeyendoCv] = useState(false);
   const [avisoIa, setAvisoIa] = useState(null);
+  const [ventanaCandidatos, setVentanaCandidatos] = useState(false);
+  const cerrarVentanaCandidatos = useCallback(() => setVentanaCandidatos(false), []);
   // Una sección ya desplegada no se vuelve a plegar aunque se corrija un dato anterior.
   const refDisponibles = useRef(0);
   const disponibles = intentoEnvio
@@ -307,8 +310,8 @@ export default function FormularioSolicitud({
     actualizar({ [name]: value });
   };
 
-  const cambiarCandidato = (evento) => {
-    const nombreCandidato = evento.target.value;
+  const cambiarCandidato = (nombreCandidato) => {
+    setVentanaCandidatos(false);
     const candidato = candidatos.find(
       (item) => normalizar(item.nombre.trim()) === normalizar(nombreCandidato.trim()),
     );
@@ -504,22 +507,31 @@ export default function FormularioSolicitud({
               <label className="form-label" htmlFor="nombreCandidato">
                 Candidato/a *
               </label>
-              <input
+              <button
                 id="nombreCandidato"
-                name="nombreCandidato"
-                type="text"
-                list="candidatos-registrados"
-                autoComplete="off"
-                placeholder="Buscar registrado o escribir uno nuevo"
-                className={clasesCampo('form-control', errorDe('nombreCandidato'))}
-                value={formulario.nombreCandidato}
-                onChange={cambiarCandidato}
+                type="button"
+                className={clasesCampo(
+                  `form-control text-start selector-candidato${formulario.nombreCandidato ? ' con-valor' : ''}`,
+                  errorDe('nombreCandidato'),
+                )}
+                aria-haspopup="dialog"
+                onClick={() => setVentanaCandidatos(true)}
+              >
+                <i className="bi bi-search" aria-hidden="true" />
+                <span className="flex-grow-1 text-truncate">
+                  {formulario.nombreCandidato || 'Buscar o elegir candidato/a'}
+                </span>
+                <span className="selector-candidato-accion" aria-hidden="true">
+                  {formulario.nombreCandidato ? 'Cambiar' : 'Abrir lista'}
+                </span>
+              </button>
+              <VentanaCandidatos
+                abierta={ventanaCandidatos}
+                candidatos={candidatos}
+                alElegir={(candidato) => cambiarCandidato(candidato.nombre)}
+                alRegistrarNuevo={cambiarCandidato}
+                alCerrar={cerrarVentanaCandidatos}
               />
-              <datalist id="candidatos-registrados">
-                {candidatos.map((candidato) => (
-                  <option key={candidato.id} value={candidato.nombre} />
-                ))}
-              </datalist>
               {errorDe('nombreCandidato') ? (
                 <div className="invalid-feedback">{errores.nombreCandidato}</div>
               ) : null}
@@ -536,8 +548,8 @@ export default function FormularioSolicitud({
                 </div>
               ) : (
                 <div className="form-text">
-                  Si ya está registrado/a, elígelo/a de la lista y se completan sus datos; si no, se
-                  registra junto con la solicitud.
+                  Ábrela para elegir a alguien registrado (se completan sus datos) o registrar uno nuevo
+                  junto con la solicitud.
                 </div>
               )}
             </div>

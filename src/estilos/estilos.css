@@ -2716,3 +2716,74 @@ body,
   .agenda-fila { flex-wrap: wrap; }
   .agenda-acciones { width: 100%; justify-content: flex-start; }
 }
+
+/* ---------- Selector y ventana para elegir candidato/a (Nueva solicitud) ---------- */
+.selector-candidato { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; color: var(--aqua-gris-calido-texto); }
+.selector-candidato.con-valor { color: var(--aqua-primario-oscuro); font-weight: 600; }
+.selector-candidato .bi-search { color: var(--aqua-primario); }
+.selector-candidato-accion { font-size: 0.8rem; font-weight: 600; color: var(--aqua-acento); }
+.selector-candidato:hover { border-color: var(--aqua-primario); }
+
+.buscador-cand-fondo {
+  position: fixed; inset: 0; z-index: 1080; display: flex; align-items: center; justify-content: center; padding: 1rem;
+  background: rgba(36, 48, 58, 0.55); backdrop-filter: blur(3px); animation: buscador-cand-fondo .2s ease both;
+}
+.buscador-cand {
+  width: min(600px, 100%); max-height: min(720px, calc(100vh - 2rem)); display: flex; flex-direction: column;
+  background: #fff; border-radius: 1rem; overflow: hidden; box-shadow: 0 24px 60px rgba(20, 28, 34, 0.35);
+  animation: buscador-cand-entrar .28s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes buscador-cand-fondo { from { opacity: 0; } }
+@keyframes buscador-cand-entrar { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+.buscador-cand-cabecera { display: flex; align-items: center; gap: 0.8rem; padding: 1rem 1.1rem; background: var(--aqua-primario); color: #fff; }
+.buscador-cand-cabecera h2 { font-size: 1.05rem; font-weight: 700; margin: 0; color: #fff; }
+.buscador-cand-cabecera p { margin: 0; font-size: 0.8rem; color: rgba(255, 255, 255, 0.75); }
+.buscador-cand-icono { width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+.buscador-cand-cerrar { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.3); background: transparent; color: #fff; transition: background .2s; }
+.buscador-cand-cerrar:hover { background: rgba(255, 255, 255, 0.12); }
+.buscador-cand-herramientas { padding: 0.9rem 1.1rem 0.7rem; border-bottom: 1px solid var(--aqua-gris-calido-borde); }
+.buscador-cand-campo { position: relative; }
+.buscador-cand-campo .bi { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--aqua-gris-calido-texto); }
+.buscador-cand-campo input {
+  width: 100%; height: 42px; padding: 0 0.9rem 0 2.3rem; border-radius: 0.6rem; border: 1px solid var(--aqua-gris-calido-borde);
+  background: var(--aqua-gris-calido-claro); color: var(--aqua-primario-oscuro); font-size: 0.95rem; outline: none; transition: border-color .2s, background .2s;
+}
+.buscador-cand-campo input:focus { border-color: var(--aqua-primario); background: #fff; }
+.buscador-cand-orden { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.7rem; font-size: 0.8rem; color: var(--aqua-gris-calido-texto); }
+.buscador-cand-chip {
+  border: 1px solid var(--aqua-gris-calido-borde); background: #fff; color: var(--aqua-primario-oscuro);
+  border-radius: 999px; padding: 0.2rem 0.75rem; font-size: 0.8rem; font-weight: 600; transition: all .2s ease;
+}
+.buscador-cand-chip:hover { border-color: var(--aqua-primario); }
+.buscador-cand-chip.activo { background: var(--aqua-primario); border-color: var(--aqua-primario); color: #fff; }
+.buscador-cand-cuenta { color: var(--aqua-gris-calido-texto); }
+.buscador-cand-lista { flex: 1; min-height: 340px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--aqua-gris-calido-borde) transparent; }
+.buscador-cand-grupo {
+  position: sticky; top: 0; z-index: 1; padding: 0.35rem 1.1rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--aqua-acento); background: var(--aqua-gris-calido-claro); border-bottom: 1px solid var(--aqua-gris-calido-borde);
+}
+.buscador-cand-fila {
+  width: 100%; display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 1.1rem; border: 0; border-bottom: 1px solid #f0ece7;
+  background: #fff; text-align: left; transition: background .15s ease;
+}
+.buscador-cand-fila.activa, .buscador-cand-fila:focus-visible { background: #fff4ee; outline: none; }
+.buscador-cand-avatar {
+  flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 700; color: var(--aqua-acento); background: rgba(var(--aqua-acento-rgb), 0.1);
+}
+.buscador-cand-datos { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.buscador-cand-datos strong { color: var(--aqua-primario-oscuro); font-size: 0.93rem; }
+.buscador-cand-datos small { color: var(--aqua-gris-calido-texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.buscador-cand-elegir { font-size: 0.78rem; font-weight: 600; color: var(--aqua-acento); opacity: 0; transform: translateX(-4px); transition: all .15s ease; }
+.buscador-cand-fila.activa .buscador-cand-elegir { opacity: 1; transform: none; }
+.buscador-cand-vacio { padding: 2rem 1rem; text-align: center; color: var(--aqua-gris-calido-texto); margin: 0; }
+.buscador-cand-nuevo { padding: 0.9rem 1.1rem 1rem; background: var(--aqua-gris-calido-claro); border-top: 1px solid var(--aqua-gris-calido-borde); }
+.buscador-cand-nuevo label { display: block; font-size: 0.82rem; color: var(--aqua-gris-calido-texto); margin-bottom: 0.45rem; }
+.buscador-cand-error { font-size: 0.82rem; color: #b42318; margin-top: 0.35rem; }
+@media (prefers-reduced-motion: reduce) { .buscador-cand, .buscador-cand-fondo { animation: none; } }
+.buscador-cand-nuevo .form-control { background: #fff; color: var(--aqua-primario-oscuro); border: 1px solid var(--aqua-gris-calido-borde); border-radius: 0.6rem; height: 42px; }
+.buscador-cand-nuevo .form-control:focus { border-color: var(--aqua-primario); box-shadow: 0 0 0 3px rgba(66, 85, 99, 0.12); }
+.buscador-cand-nuevo .form-control::placeholder { color: var(--aqua-gris-calido-texto); }
+.buscador-cand-nuevo .btn-primary { border-radius: 0.6rem; height: 42px; }
+.buscador-cand-chip:focus-visible { outline: 2px solid var(--aqua-acento); outline-offset: 2px; }
+.buscador-cand-chip:focus:not(:focus-visible) { outline: none; box-shadow: none; }
