@@ -92,12 +92,13 @@ const fechaInforme = (solicitud, evaluacionesPorSolicitud) => {
  * Agrupa las solicitudes en las 4 columnas del Planner y las ordena según lo que
  * la psicóloga necesita ver primero en cada una:
  * - Recibidas: la más nueva primero.
- * - Agendadas: por fecha y hora de la entrevista.
+ * - Agendadas: primero las de hoy y las próximas, por fecha y hora (orden del reloj);
+ *   después las que ya pasaron sin marcarse como realizadas, la más reciente primero.
  * - Realizadas: la que se finalizó más recientemente, primero.
  * - Informe enviado: el más reciente primero.
  * Las cerradas sin evaluación van en el grupo `cerrada`, la más reciente primero.
  */
-export function agruparPorEtapa(solicitudes = [], evaluaciones = []) {
+export function agruparPorEtapa(solicitudes = [], evaluaciones = [], hoy = hoyIso()) {
   const evaluacionesPorSolicitud = Object.fromEntries(
     evaluaciones.map((evaluacion) => [evaluacion.solicitudId, evaluacion]),
   );
@@ -110,7 +111,7 @@ export function agruparPorEtapa(solicitudes = [], evaluaciones = []) {
   grupos.recibida.sort(
     (a, b) => (b.fechaSolicitud ?? '').localeCompare(a.fechaSolicitud ?? '') || b.id - a.id,
   );
-  grupos.agendada.sort((a, b) => claveEntrevista(a).localeCompare(claveEntrevista(b)));
+  grupos.agendada = ordenarAgendadas(grupos.agendada, hoy);
   // La entrevista que se acaba de finalizar queda arriba; las demás, debajo.
   grupos.realizada.sort(
     (a, b) => (b.etapaCambiadaEn ?? '').localeCompare(a.etapaCambiadaEn ?? '') || b.id - a.id,
@@ -124,6 +125,58 @@ export function agruparPorEtapa(solicitudes = [], evaluaciones = []) {
   );
 
   return grupos;
+}
+
+/**
+ * Ordena las entrevistas agendadas como las necesita ver la psicóloga:
+ * primero hoy y las próximas en orden del reloj; luego las que ya pasaron
+ * (pendientes de marcar como realizadas), la más reciente primero; al final, sin fecha.
+ */
+export function ordenarAgendadas(solicitudes = [], hoy = hoyIso()) {
+  const proximas = solicitudes.filter((s) => s.fechaEntrevista && s.fechaEntrevista >= hoy);
+  const pasadas = solicitudes.filter((s) => s.fechaEntrevista && s.fechaEntrevista < hoy);
+  const sinFecha = solicitudes.filter((s) => !s.fechaEntrevista);
+  proximas.sort((a, b) => claveEntrevista(a).localeCompare(claveEntrevista(b)));
+  pasadas.sort((a, b) => claveEntrevista(b).localeCompare(claveEntrevista(a)));
+  return [...proximas, ...pasadas, ...sinFecha];
+}
+
+const DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+/** "Hoy", "Mañana" o "jueves 10 de diciembre" para una fecha ISO. */
+export function nombreDia(fecha, hoy = hoyIso()) {
+  if (!fecha || !FECHA_VALIDA.test(fecha)) return 'Sin fecha';
+  const dias = diasEntre(hoy, fecha);
+  if (dias === 0) return 'Hoy';
+  if (dias === 1) return 'Mañana';
+  if (dias === -1) return 'Ayer';
+  const [anio, mes, dia] = fecha.split('-').map(Number);
+  const semana = DIAS_SEMANA[new Date(Date.UTC(anio, mes - 1, dia)).getUTCDay()];
+  return `${semana[0].toUpperCase()}${semana.slice(1)} ${dia} de ${MESES[mes - 1]}`;
+}
+
+/**
+ * Agrupa las entrevistas agendadas por día para la pantalla "Entrevistas agendadas":
+ * próximos días en orden (hoy primero) y, al final, las que ya pasaron.
+ * Dentro de cada día, por hora.
+ */
+export function agruparAgendadasPorDia(solicitudes = [], hoy = hoyIso()) {
+  const ordenadas = ordenarAgendadas(solicitudes, hoy);
+  const dias = [];
+  ordenadas.forEach((solicitud) => {
+    const fecha = solicitud.fechaEntrevista ?? '';
+    let grupo = dias.find((d) => d.fecha === fecha);
+    if (!grupo) {
+      grupo = { fecha, titulo: nombreDia(fecha, hoy), pasada: Boolean(fecha) && fecha < hoy, hoy: fecha === hoy, entrevistas: [] };
+      dias.push(grupo);
+    }
+    grupo.entrevistas.push(solicitud);
+  });
+  dias.forEach((d) =>
+    d.entrevistas.sort((a, b) => (a.horaEntrevista ?? '99:99').localeCompare(b.horaEntrevista ?? '99:99')),
+  );
+  return dias;
 }
 
 /** Formatea una fecha ISO como "9/09", igual que las tarjetas del Planner original. */

@@ -3,6 +3,9 @@ import {
   validarCierre,
   accionesDisponibles,
   agruparPorEtapa,
+  agruparAgendadasPorDia,
+  nombreDia,
+  ordenarAgendadas,
   diasEntre,
   enlaceReunionValido,
   estadoDeEtapa,
@@ -100,7 +103,7 @@ describe('agruparPorEtapa', () => {
   });
 
   it('ordena cada columna según lo que se atiende primero', () => {
-    const grupos = agruparPorEtapa(solicitudes, evaluaciones);
+    const grupos = agruparPorEtapa(solicitudes, evaluaciones, '2026-10-01');
     expect(grupos.recibida.map((s) => s.id)).toEqual([1, 2]);
     expect(grupos.agendada.map((s) => s.id)).toEqual([4, 3]);
     expect(grupos.informe.map((s) => s.id)).toEqual([6, 7]);
@@ -264,5 +267,38 @@ describe('enlaceReunionValido', () => {
     expect(enlaceReunionValido('https://usuario:clave@meet.google.com/abc')).toBeNull();
     expect(enlaceReunionValido('no es un enlace')).toBeNull();
     expect(enlaceReunionValido(undefined)).toBeNull();
+  });
+});
+
+describe('entrevistas agendadas', () => {
+  const agendadas = [
+    { id: 1, fechaEntrevista: '2026-12-01', horaEntrevista: '10:00' },
+    { id: 2, fechaEntrevista: '2026-12-03', horaEntrevista: '15:30' },
+    { id: 3, fechaEntrevista: '2026-12-04', horaEntrevista: '09:00' },
+    { id: 4, fechaEntrevista: '2026-12-03', horaEntrevista: '09:00' },
+    { id: 5, fechaEntrevista: '2026-11-20', horaEntrevista: '11:00' },
+    { id: 6 },
+  ];
+
+  it('deja arriba las de hoy y las próximas en orden del reloj, después las pasadas', () => {
+    expect(ordenarAgendadas(agendadas, '2026-12-03').map((s) => s.id)).toEqual([4, 2, 3, 1, 5, 6]);
+  });
+
+  it('la columna agendada del Planner usa ese mismo orden', () => {
+    const solicitudes = agendadas.map((s) => ({ ...s, estado: 'En proceso', etapa: 'agendada' }));
+    expect(agruparPorEtapa(solicitudes, [], '2026-12-03').agendada.map((s) => s.id)).toEqual([4, 2, 3, 1, 5, 6]);
+  });
+
+  it('agrupa por día con nombre legible y marca hoy y las pasadas', () => {
+    const dias = agruparAgendadasPorDia(agendadas.slice(0, 5), '2026-12-03');
+    expect(dias.map((d) => d.titulo)).toEqual(['Hoy', 'Mañana', 'Martes 1 de diciembre', 'Viernes 20 de noviembre']);
+    expect(dias[0].hoy).toBe(true);
+    expect(dias[0].entrevistas.map((s) => s.id)).toEqual([4, 2]);
+    expect(dias[2].pasada).toBe(true);
+  });
+
+  it('nombra los días cercanos y las fechas inválidas', () => {
+    expect(nombreDia('2026-12-02', '2026-12-03')).toBe('Ayer');
+    expect(nombreDia('', '2026-12-03')).toBe('Sin fecha');
   });
 });

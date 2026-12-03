@@ -2661,3 +2661,58 @@ body,
   border-color: #ffffff;
   color: var(--ac-pizarra-oscuro);
 }
+
+/* ---------- Entrevistas agendadas (agenda del Planner) ---------- */
+.agenda-proxima {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+  background: var(--aqua-primario);
+  color: #fff;
+  border-radius: 0.75rem;
+  padding: 1.1rem 1.5rem;
+  border-left: 6px solid var(--aqua-acento);
+  box-shadow: 0 10px 28px rgba(36, 48, 58, 0.18);
+}
+.agenda-proxima-cuando { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
+.agenda-proxima-etiqueta {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #ffb08a; width: 100%;
+}
+.agenda-proxima-cuando strong { font-size: 1.35rem; }
+.agenda-proxima-hora {
+  font-size: 1.35rem; font-weight: 800; background: var(--aqua-acento); padding: 0.1rem 0.7rem;
+  border-radius: 0.5rem; font-variant-numeric: tabular-nums;
+}
+.agenda-proxima-quien { display: flex; flex-direction: column; margin-right: auto; color: rgba(255, 255, 255, 0.85); }
+.agenda-proxima-quien .fw-semibold { color: #fff; font-size: 1.05rem; }
+.agenda-resumen { background: #fff; color: var(--aqua-primario-oscuro); border: 1px solid var(--aqua-gris-calido-borde); font-weight: 600; padding: 0.45rem 0.8rem; }
+.agenda-resumen.es-hoy { background: var(--aqua-acento); border-color: var(--aqua-acento); color: #fff; }
+.agenda-busqueda { max-width: 320px; }
+.agenda-dia { background: #fff; border-radius: 0.75rem; box-shadow: 0 2px 10px rgba(36, 48, 58, 0.07); overflow: hidden; }
+.agenda-dia-cabecera {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1.1rem;
+  background: var(--aqua-gris-calido-claro); border-bottom: 1px solid var(--aqua-gris-calido-borde);
+}
+.agenda-dia-titulo { font-weight: 700; color: var(--aqua-primario-oscuro); }
+.agenda-dia-titulo.es-hoy { color: var(--aqua-acento); }
+.agenda-dia-titulo.es-hoy .bi { font-size: 0.55rem; vertical-align: middle; }
+.agenda-fila { display: flex; align-items: center; gap: 1.1rem; padding: 0.8rem 1.1rem; border-top: 1px solid #f0ece7; }
+.agenda-fila:first-child { border-top: 0; }
+.agenda-hora {
+  flex: none; width: 6.2rem; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 0.6rem; padding: 0.45rem 0.3rem; background: var(--aqua-gris-calido-claro);
+  border: 1px solid var(--aqua-gris-calido-borde);
+}
+.agenda-hora strong { font-size: 1.3rem; line-height: 1.1; color: var(--aqua-primario-oscuro); font-variant-numeric: tabular-nums; }
+.agenda-hora span { font-size: 0.7rem; color: var(--aqua-gris-calido-texto); text-align: center; }
+.agenda-fila-hoy .agenda-hora { background: var(--aqua-acento); border-color: var(--aqua-acento); }
+.agenda-fila-hoy .agenda-hora strong, .agenda-fila-hoy .agenda-hora span { color: #fff; }
+.agenda-fila-pasada .agenda-hora strong { color: var(--aqua-gris-calido-texto); }
+.agenda-datos { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.agenda-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; }
+@media (max-width: 575.98px) {
+  .agenda-fila { flex-wrap: wrap; }
+  .agenda-acciones { width: 100%; justify-content: flex-start; }
+}

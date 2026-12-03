@@ -4,17 +4,32 @@ import { Link } from 'react-router-dom';
 /** Cantidad de tareas completadas que se muestran dentro del Planner. */
 export const COMPLETADAS_VISIBLES = 5;
 
+/** Cantidad de entrevistas agendadas que se muestran antes de "Ver todas". */
+export const AGENDADAS_VISIBLES = 5;
+
 /**
  * Columna (etapa) del Planner. La columna "Informe enviado" agrupa las tareas
  * completadas en una sección colapsable, como en Microsoft Planner: muestra solo
  * las más recientes y enlaza a la pantalla "Informes enviados" con el historial completo.
+ * Con `limite`, cualquier columna muestra solo las primeras tarjetas y un botón
+ * `textoVerTodos` hacia `enlaceVerTodos` (p. ej. "Ver todas las entrevistas agendadas").
  */
-export default function ColumnaPlanner({ etapa, cantidad, completadas = false, enlaceVerTodos, children }) {
+export default function ColumnaPlanner({
+  etapa,
+  cantidad,
+  completadas = false,
+  enlaceVerTodos,
+  limite,
+  textoVerTodos = 'Ver todos los informes',
+  iconoVerTodos = 'bi-grid-3x3-gap',
+  children,
+}) {
   const [abierta, setAbierta] = useState(true);
   const tarjetas = Array.isArray(children) ? children : [children].filter(Boolean);
   const idLista = `planner-lista-${etapa.id}`;
 
-  const lista = completadas ? tarjetas.slice(0, COMPLETADAS_VISIBLES) : tarjetas;
+  const maximo = completadas ? COMPLETADAS_VISIBLES : limite;
+  const lista = maximo ? tarjetas.slice(0, maximo) : tarjetas;
   const restantes = tarjetas.length - lista.length;
 
   return (
@@ -53,10 +68,10 @@ export default function ColumnaPlanner({ etapa, cantidad, completadas = false, e
             lista
           )}
 
-          {completadas && enlaceVerTodos && tarjetas.length > 0 ? (
+          {maximo && enlaceVerTodos && tarjetas.length > 0 ? (
             <Link to={enlaceVerTodos} className="btn btn-primary btn-sm d-flex align-items-center justify-content-center gap-2">
-              <i className="bi bi-grid-3x3-gap" aria-hidden="true" />
-              Ver todos los informes
+              <i className={`bi ${iconoVerTodos}`} aria-hidden="true" />
+              {textoVerTodos}
               {restantes > 0 ? (
                 <span className="badge bg-white text-primary">+{restantes}</span>
               ) : null}
