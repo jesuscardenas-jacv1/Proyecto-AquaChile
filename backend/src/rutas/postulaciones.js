@@ -84,7 +84,7 @@ function validarPostulante(datos) {
   if (!texto(datos.ciudad)) return 'Indica tu ciudad de residencia.';
   if (!['Interno', 'Externo'].includes(datos.origen)) return 'Indica si trabajas actualmente en AquaChile.';
   if (datos.consentimiento !== true) {
-    return 'Debes aceptar el uso de tus datos para el proceso de selección.';
+    return 'Debes aceptar el uso de tus datos en los procesos de selección de AquaChile.';
   }
   return null;
 }

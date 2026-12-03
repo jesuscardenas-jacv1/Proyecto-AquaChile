@@ -128,7 +128,7 @@ function correoConfirmacionPostulacion({ nombre, cargo, oferta, fecha, origen })
       cierre:
         'Nuestro equipo revisará tu postulación. Si avanzas a la siguiente etapa, te contactaremos por este medio o por teléfono.',
       boton: origen === 'portal' ? { texto: 'Ver otras ofertas', enlace: '/trabaja-con-nosotros' } : null,
-      pie: 'Correo automático: no respondas a este mensaje. Tus datos se usan solo para este proceso de selección (proyecto académico DSY1104).',
+      pie: 'Correo automático: no respondas a este mensaje. Tus datos se usan solo en los procesos de selección de AquaChile (proyecto académico DSY1104).',
     }),
   };
 }

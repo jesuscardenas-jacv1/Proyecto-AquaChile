@@ -27,7 +27,7 @@ export function validarPostulacion(datos = {}) {
   if (!datos.origen) errores.origen = 'Indica si trabajas actualmente en AquaChile.';
   if (!datos.cv) errores.cv = 'Adjunta tu currículum.';
   if (!datos.consentimiento) {
-    errores.consentimiento = 'Debes aceptar el uso de tus datos para el proceso de selección.';
+    errores.consentimiento = 'Debes aceptar el uso de tus datos en los procesos de selección de AquaChile.';
   }
 
   return errores;

@@ -58,7 +58,7 @@ No necesita cuenta.
 2. **Revisa la oferta.** Muestra la jornada, la modalidad, los cupos, el sueldo («A convenir» si no se informa), la
    descripción, las funciones principales, los requisitos y los beneficios.
 3. **Postula.** Completa nombre, correo, teléfono y ciudad, indica si ya trabajas en AquaChile, adjunta tu CV (PDF o
-   Word, hasta 5 MB) y acepta el uso de tus datos para el proceso. Pulsa **Enviar postulación**.
+   Word, hasta 5 MB) y acepta el uso de tus datos en este proceso y en otras ofertas. Pulsa **Enviar postulación**.
 
    ![Oferta y formulario de postulación](capturas/02-portal-oferta.png)
 

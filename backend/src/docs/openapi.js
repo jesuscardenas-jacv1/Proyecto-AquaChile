@@ -400,7 +400,7 @@ const especificacion = {
         }),
         responses: {
           201: ok('Postulación recibida', { type: 'object' }, { ok: true, mensaje: 'Postulación recibida.', postulacion: { id: 12 } }),
-          400: E400('Debes aceptar el uso de tus datos para el proceso de selección.'),
+          400: E400('Debes aceptar el uso de tus datos en los procesos de selección de AquaChile.'),
           404: E404('La oferta no existe o ya cerró su proceso de postulación.'),
           429: E429,
         },
