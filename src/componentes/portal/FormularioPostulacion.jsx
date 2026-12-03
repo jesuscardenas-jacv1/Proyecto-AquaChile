@@ -163,7 +163,7 @@ export default function FormularioPostulacion({ alEnviar, enviando = false }) {
                 onChange={(evento) => actualizar('consentimiento', evento.target.checked)}
               />
               <label className="form-check-label small" htmlFor="postulacion-consentimiento">
-                Acepto que AquaChile use mis datos y mi currículum solo para este proceso de selección. *
+                Acepto que AquaChile use mis datos y mi currículum en este proceso de selección y para considerarme en otras ofertas de empleo. *
               </label>
               {errorDe('consentimiento') ? (
                 <div className="invalid-feedback d-block">{errorDe('consentimiento')}</div>
