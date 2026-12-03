@@ -216,7 +216,16 @@ export default function PanelMarea({
         <header className="marea-cabecera">
           <LogoMarea tamano={40} />
           <div className="marea-cab-textos">
-            <h2 id="marea-titulo">Marea</h2>
+            <div className="marea-cab-fila">
+              <h2 id="marea-titulo">Marea</h2>
+              <span
+                className="marea-experimental"
+                title="Marea es un agente de IA en fase experimental: puede equivocarse y siempre pide confirmación antes de cambiar algo."
+              >
+                <i className="bi bi-flask" aria-hidden="true" />
+                Fase experimental
+              </span>
+            </div>
             <span>leyendo: {modulo}</span>
           </div>
           <button
