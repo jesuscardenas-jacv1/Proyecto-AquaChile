@@ -14,7 +14,7 @@ import {
 import { normalizar } from '../dominio/texto';
 import Mensaje from '../componentes/comunes/Mensaje';
 import AvisoEsquina from '../componentes/comunes/AvisoEsquina';
-import ColumnaPlanner from '../componentes/planner/ColumnaPlanner';
+import ColumnaPlanner, { AGENDADAS_VISIBLES } from '../componentes/planner/ColumnaPlanner';
 import TarjetaPlanner from '../componentes/planner/TarjetaPlanner';
 import VentanaAgenda from '../componentes/planner/VentanaAgenda';
 import VentanaCierre from '../componentes/planner/VentanaCierre';
@@ -66,14 +66,14 @@ export default function Planner() {
     });
   }, [solicitudes, texto, solicitante, candidatosPorId]);
 
-  const grupos = useMemo(() => agruparPorEtapa(filtradas, evaluaciones), [filtradas, evaluaciones]);
+  const grupos = useMemo(() => agruparPorEtapa(filtradas, evaluaciones, hoy), [filtradas, evaluaciones, hoy]);
   const hayFiltros = Boolean(texto || solicitante);
   // Los filtros del Planner se mantienen al abrir la pantalla de informes enviados.
-  const enlaceInformes = `/planner/informes${
-    hayFiltros
-      ? `?${new URLSearchParams({ ...(texto ? { q: texto } : {}), ...(solicitante ? { solicitante } : {}) })}`
-      : ''
-  }`;
+  const consulta = hayFiltros
+    ? `?${new URLSearchParams({ ...(texto ? { q: texto } : {}), ...(solicitante ? { solicitante } : {}) })}`
+    : '';
+  const enlaceInformes = `/planner/informes${consulta}`;
+  const enlaceAgendadas = `/planner/entrevistas${consulta}`;
 
   const nombreDe = (solicitud) => candidatosPorId[solicitud.candidatoId]?.nombre ?? 'el candidato';
 
@@ -222,7 +222,12 @@ export default function Planner() {
               etapa={etapa}
               cantidad={grupos[etapa.id].length}
               completadas={etapa.id === 'informe'}
-              enlaceVerTodos={etapa.id === 'informe' ? enlaceInformes : undefined}
+              limite={etapa.id === 'agendada' ? AGENDADAS_VISIBLES : undefined}
+              textoVerTodos={etapa.id === 'agendada' ? 'Ver todas las entrevistas agendadas' : undefined}
+              iconoVerTodos={etapa.id === 'agendada' ? 'bi-calendar-week' : undefined}
+              enlaceVerTodos={
+                etapa.id === 'informe' ? enlaceInformes : etapa.id === 'agendada' ? enlaceAgendadas : undefined
+              }
             >
               {grupos[etapa.id].map((solicitud) => (
                 <TarjetaPlanner

@@ -78,9 +78,13 @@ describe('BarraMarea', () => {
     fireEvent.scroll(lista);
     const mini = await screen.findByRole('button', { name: 'Mostrar Marea. 2 avisos nuevos' });
     expect(mini).toHaveClass('marea-mini');
+    // Recogida como isla: pegada arriba y con la cantidad de avisos a la vista.
+    expect(mini.closest('.marea-zona')).toHaveClass('marea-zona-isla');
+    expect(mini.querySelector('.marea-isla-avisos')).toHaveTextContent('2');
 
     await usuario.click(mini);
     expect(barra).not.toHaveClass('marea-mini');
+    expect(barra.closest('.marea-zona')).not.toHaveClass('marea-zona-isla');
     expect(screen.queryByRole('dialog')).toBeNull();
     lista.remove();
   });

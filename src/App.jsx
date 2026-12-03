@@ -11,6 +11,7 @@ import DetalleSolicitud from './paginas/DetalleSolicitud';
 import InformePsicolaboral from './paginas/InformePsicolaboral';
 import Planner from './paginas/Planner';
 import InformesEnviados from './paginas/InformesEnviados';
+import EntrevistasAgendadas from './paginas/EntrevistasAgendadas';
 import PanelEntrevista from './paginas/PanelEntrevista';
 import Login from './paginas/Login';
 import Administracion from './paginas/Administracion';
@@ -113,6 +114,14 @@ export default function App() {
             element={
               <RutaProtegida rolesPermitidos={['evaluador']}>
                 <PanelEntrevista />
+              </RutaProtegida>
+            }
+          />
+          <Route
+            path="/planner/entrevistas"
+            element={
+              <RutaProtegida rolesPermitidos={['evaluador', 'jefatura']}>
+                <EntrevistasAgendadas />
               </RutaProtegida>
             }
           />

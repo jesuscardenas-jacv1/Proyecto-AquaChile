@@ -14,6 +14,8 @@ import './marea.css';
 /**
  * Barra flotante de Marea, arriba al centro de todas las pantallas internas. Muestra el módulo que se
  * está viendo y los avisos nuevos; con un clic o Ctrl K abre el panel.
+ * Al bajar por la página se recoge en una "isla" pequeña pegada al borde superior (como la del iPhone),
+ * con el logo y la cantidad de avisos; al volver arriba o al pincharla se expande de nuevo.
  * Marea necesita el backend (modo api): en modo local (GitHub Pages sin servidor) no se muestra.
  */
 export default function BarraMarea({ api = apiAgente }) {
@@ -94,7 +96,7 @@ export default function BarraMarea({ api = apiAgente }) {
   };
 
   return (
-    <div className="marea-zona">
+    <div className={`marea-zona${minimizada && !abierto ? ' marea-zona-isla' : ''}`}>
       <button
         ref={refLanzador}
         type="button"
@@ -110,7 +112,13 @@ export default function BarraMarea({ api = apiAgente }) {
         onClick={() => (minimizada ? setMinimizada(false) : setAbierto(true))}
       >
         <LogoMarea tamano={34} />
-        {minimizada && noLeidas > 0 && <span className="marea-punto-avisos" aria-hidden="true" />}
+        {minimizada && noLeidas === 0 && <span className="marea-isla-vivo" aria-hidden="true" />}
+        {minimizada && noLeidas > 0 && (
+          <span className="marea-isla-avisos" aria-hidden="true">
+            <i className="bi bi-bell-fill" />
+            {noLeidas > 9 ? '9+' : noLeidas}
+          </span>
+        )}
         <span className="marea-lanzador-textos">
           <span className="marea-lanzador-nombre">Marea</span>
           <span className="marea-lanzador-sub">Pregúntame o pídeme ayuda con {modulo}</span>
