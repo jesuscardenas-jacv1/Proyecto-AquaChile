@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const db = require('../bd/conexion');
 const { autenticar, requerirRol } = require('../middlewares/auth');
 const { sembrar } = require('../bd/semilla');
+const { proponerLimpieza, ejecutarLimpieza, crearRespaldo } = require('../bd/limpieza');
 const { resumenUso } = require('../ia/uso');
 const { modeloIa } = require('../ia/cliente');
 const { modeloGemini } = require('../ia/gemini');
@@ -220,5 +221,41 @@ router.post(
   ...soloAdmin,
   responderConfiguracion((tarea, cuerpo, usuario) => restablecerConfiguracion(tarea, usuario)),
 );
+
+// ---------- Limpieza de datos de demostración (con respaldo previo) ----------
+
+/** Vista previa: qué se borraría (personas reales, candidatos y solicitudes repetidos). No cambia nada. */
+router.get('/limpieza', ...soloAdmin, (req, res) => {
+  res.json(proponerLimpieza());
+});
+
+/** Respaldo completo de la base para descargar y guardar. */
+router.get('/respaldo', ...soloAdmin, (req, res) => {
+  const archivo = crearRespaldo();
+  res.download(archivo);
+});
+
+/**
+ * Ejecuta la limpieza de los ids indicados (normalmente la `propuesta` de la vista previa).
+ * Exige `confirmar: "LIMPIAR"`. Siempre crea un respaldo antes y borra en una transacción.
+ */
+router.post('/limpieza', ...soloAdmin, (req, res) => {
+  const { candidatos = [], solicitudes = [], confirmar } = req.body ?? {};
+  if (confirmar !== 'LIMPIAR') {
+    return res.status(400).json({ error: 'Para limpiar envía confirmar: "LIMPIAR".' });
+  }
+  const sonIds = (lista) => Array.isArray(lista) && lista.every((id) => Number.isInteger(Number(id)) && Number(id) > 0);
+  if (!sonIds(candidatos) || !sonIds(solicitudes)) {
+    return res.status(400).json({ error: 'candidatos y solicitudes deben ser listas de ids.' });
+  }
+  if (candidatos.length === 0 && solicitudes.length === 0) {
+    return res.status(400).json({ error: 'No hay nada que limpiar.' });
+  }
+  try {
+    res.json({ ok: true, ...ejecutarLimpieza({ candidatos, solicitudes }) });
+  } catch (error) {
+    res.status(500).json({ error: `No se limpió nada: ${error.message}` });
+  }
+});
 
 module.exports = router;

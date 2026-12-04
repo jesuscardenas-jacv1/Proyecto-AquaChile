@@ -674,6 +674,34 @@ const especificacion = {
         responses: { 201: ok('Creado', { type: 'object' }), 400: E400(), 401: E401, 403: E403 },
       },
     },
+    '/admin/limpieza': {
+      get: {
+        tags: ['Administración'],
+        summary: 'Vista previa de la limpieza de datos de demostración',
+        security: conJwt,
+        description: 'Rol: admin. No cambia nada. Lista personas con nombre o correo real, candidatos repetidos y solicitudes repetidas, y devuelve la `propuesta` de ids a borrar.',
+        responses: { 200: ok('Propuesta', { type: 'object' }), 401: E401, 403: E403 },
+      },
+      post: {
+        tags: ['Administración'],
+        summary: 'Ejecutar la limpieza (con respaldo previo)',
+        security: conJwt,
+        description: 'Rol: admin. Crea un respaldo completo de la base y borra en una sola transacción los candidatos y solicitudes indicados. Exige `confirmar: "LIMPIAR"`.',
+        requestBody: cuerpo({
+          type: 'object',
+          required: ['candidatos', 'solicitudes', 'confirmar'],
+          properties: {
+            candidatos: { type: 'array', items: { type: 'integer' } },
+            solicitudes: { type: 'array', items: { type: 'integer' } },
+            confirmar: { type: 'string', example: 'LIMPIAR' },
+          },
+        }),
+        responses: { 200: ok('Limpieza hecha', { type: 'object' }), 400: E400('Para limpiar envía confirmar: "LIMPIAR".'), 401: E401, 403: E403 },
+      },
+    },
+    '/admin/respaldo': {
+      get: { tags: ['Administración'], summary: 'Descargar un respaldo completo de la base', security: conJwt, description: 'Rol: admin. Archivo SQLite.', responses: { 200: { description: 'Archivo .sqlite' }, 401: E401, 403: E403 } },
+    },
   },
 };
 
