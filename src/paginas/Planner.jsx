@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDatos } from '../datos/DatosContext';
 import { useAuth } from '../datos/AuthContext';
@@ -14,7 +14,8 @@ import {
 import { normalizar } from '../dominio/texto';
 import Mensaje from '../componentes/comunes/Mensaje';
 import AvisoEsquina from '../componentes/comunes/AvisoEsquina';
-import ColumnaPlanner, { AGENDADAS_VISIBLES } from '../componentes/planner/ColumnaPlanner';
+import ColumnaPlanner, { AGENDADAS_VISIBLES, TARJETAS_VISIBLES } from '../componentes/planner/ColumnaPlanner';
+import VentanaColumna from '../componentes/planner/VentanaColumna';
 import TarjetaPlanner from '../componentes/planner/TarjetaPlanner';
 import VentanaAgenda from '../componentes/planner/VentanaAgenda';
 import VentanaCierre from '../componentes/planner/VentanaCierre';
@@ -39,6 +40,9 @@ export default function Planner() {
   const [ventanaCierre, setVentanaCierre] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [realizando, setRealizando] = useState(null);
+  // Columna abierta en ventana con todas sus tarjetas (recibida o realizada).
+  const [columnaAbierta, setColumnaAbierta] = useState(null);
+  const cerrarColumna = useCallback(() => setColumnaAbierta(null), []);
   // Aviso de esquina: entrevista realizada, o un mensaje que llega desde otra pantalla (p. ej. evaluación guardada).
   const [toast, setToast] = useState(() =>
     ubicacion.state?.mensaje ? { texto: ubicacion.state.mensaje, tipo: ubicacion.state.tipo } : null,
@@ -133,6 +137,33 @@ export default function Planner() {
     });
   };
 
+  const tarjeta = (solicitud, etapaId) => (
+    <TarjetaPlanner
+      key={solicitud.id}
+      solicitud={solicitud}
+      candidato={candidatosPorId[solicitud.candidatoId]}
+      evaluacion={evaluacionesPorSolicitud[solicitud.id]}
+      etapa={etapaId}
+      hoy={hoy}
+      editable={esEvaluador}
+      soloLectura={soloLectura}
+      alAgendar={() => setVentana({ solicitud, reagendar: false })}
+      alReagendar={() => setVentana({ solicitud, reagendar: true })}
+      alMarcarRealizada={() => marcarRealizada(solicitud)}
+      realizando={realizando === solicitud.id}
+      alRegistrarInforme={() => navegar(`/solicitudes/${solicitud.id}`)}
+      alRetroceder={() => retroceder(solicitud, etapaId)}
+      alCerrarSinEvaluacion={() => setVentanaCierre(solicitud)}
+    />
+  );
+
+  const TEXTOS_VER_TODAS = {
+    recibida: 'Ver todas las evaluaciones recibidas',
+    agendada: 'Ver todas las entrevistas agendadas',
+    realizada: 'Ver todas las entrevistas realizadas',
+  };
+  const etapaAbierta = ETAPAS_PLANNER.find((etapa) => etapa.id === columnaAbierta) ?? null;
+
   return (
     <div className="d-flex flex-column gap-3">
       <header className="d-flex flex-column flex-md-row justify-content-between gap-2 align-items-md-center">
@@ -222,36 +253,27 @@ export default function Planner() {
               etapa={etapa}
               cantidad={grupos[etapa.id].length}
               completadas={etapa.id === 'informe'}
-              limite={etapa.id === 'agendada' ? AGENDADAS_VISIBLES : undefined}
-              textoVerTodos={etapa.id === 'agendada' ? 'Ver todas las entrevistas agendadas' : undefined}
-              iconoVerTodos={etapa.id === 'agendada' ? 'bi-calendar-week' : undefined}
+              limite={etapa.id === 'agendada' ? AGENDADAS_VISIBLES : etapa.id === 'informe' ? undefined : TARJETAS_VISIBLES}
+              textoVerTodos={TEXTOS_VER_TODAS[etapa.id]}
+              iconoVerTodos={etapa.id === 'agendada' ? 'bi-calendar-week' : etapa.id === 'informe' ? undefined : 'bi-arrows-angle-expand'}
               enlaceVerTodos={
                 etapa.id === 'informe' ? enlaceInformes : etapa.id === 'agendada' ? enlaceAgendadas : undefined
               }
+              alVerTodos={etapa.id === 'recibida' || etapa.id === 'realizada' ? () => setColumnaAbierta(etapa.id) : undefined}
             >
-              {grupos[etapa.id].map((solicitud) => (
-                <TarjetaPlanner
-                  key={solicitud.id}
-                  solicitud={solicitud}
-                  candidato={candidatosPorId[solicitud.candidatoId]}
-                  evaluacion={evaluacionesPorSolicitud[solicitud.id]}
-                  etapa={etapa.id}
-                  hoy={hoy}
-                  editable={esEvaluador}
-                  soloLectura={soloLectura}
-                  alAgendar={() => setVentana({ solicitud, reagendar: false })}
-                  alReagendar={() => setVentana({ solicitud, reagendar: true })}
-                  alMarcarRealizada={() => marcarRealizada(solicitud)}
-                  realizando={realizando === solicitud.id}
-                  alRegistrarInforme={() => navegar(`/solicitudes/${solicitud.id}`)}
-                  alRetroceder={() => retroceder(solicitud, etapa.id)}
-                  alCerrarSinEvaluacion={() => setVentanaCierre(solicitud)}
-                />
-              ))}
+              {grupos[etapa.id].map((solicitud) => tarjeta(solicitud, etapa.id))}
             </ColumnaPlanner>
           </div>
         ))}
       </div>
+
+      <VentanaColumna
+        etapa={etapaAbierta}
+        cantidad={etapaAbierta ? grupos[etapaAbierta.id].length : 0}
+        alCerrar={cerrarColumna}
+      >
+        {etapaAbierta ? grupos[etapaAbierta.id].map((solicitud) => tarjeta(solicitud, etapaAbierta.id)) : null}
+      </VentanaColumna>
 
       <ListaCerradas
         solicitudes={grupos.cerrada}
