@@ -6,6 +6,14 @@ import Candidatos from './Candidatos';
 import { ProveedorDatos } from '../datos/DatosContext';
 import { datosDePrueba, datosVacios } from '../pruebas/utilidades';
 
+/** Datos de prueba sin solicitudes para María, así se puede eliminar. */
+const sinSolicitudesDeMaria = () => {
+  const datos = structuredClone(datosDePrueba);
+  const maria = datos.candidatos.find((c) => c.nombre === 'María González');
+  datos.solicitudes = datos.solicitudes.filter((s) => s.candidatoId !== maria.id);
+  return datos;
+};
+
 const renderPagina = (datosIniciales, ruta = '/candidatos', estado = undefined) =>
   render(
     <MemoryRouter initialEntries={[{ pathname: ruta, state: estado }]}>
@@ -43,23 +51,43 @@ describe('Candidatos', () => {
 
   it('pide confirmación antes de eliminar un candidato', async () => {
     const usuario = userEvent.setup();
-    renderPagina(datosDePrueba);
+    renderPagina(sinSolicitudesDeMaria());
 
     await usuario.click(screen.getAllByRole('button', { name: 'Eliminar' })[0]);
-    expect(screen.getByText(/¿Eliminar a María González\?/)).toBeInTheDocument();
+    const ventana = screen.getByRole('alertdialog', { name: 'Eliminar candidato/a' });
+    expect(ventana).toHaveTextContent('¿Deseas eliminar a María González?');
+    // El foco parte en Cancelar para no eliminar por accidente.
+    expect(screen.getByRole('button', { name: /cancelar/i })).toHaveFocus();
 
     await usuario.click(screen.getByRole('button', { name: /cancelar/i }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(screen.getByText(/2 de 2 registrados/)).toBeInTheDocument();
   });
 
   it('elimina el candidato al confirmar', async () => {
     const usuario = userEvent.setup();
-    renderPagina(datosDePrueba);
+    renderPagina(sinSolicitudesDeMaria());
 
     await usuario.click(screen.getAllByRole('button', { name: 'Eliminar' })[0]);
     await usuario.click(screen.getByRole('button', { name: /sí, eliminar/i }));
 
     expect(screen.getByText(/1 de 1 registrados/)).toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.getByText('María González fue eliminado/a.')).toBeInTheDocument();
+  });
+
+  it('avisa que no se puede eliminar a quien tiene solicitudes asociadas', async () => {
+    const usuario = userEvent.setup();
+    const datos = structuredClone(datosDePrueba);
+    datos.solicitudes = [{ ...(datos.solicitudes[0] ?? {}), id: 900, candidatoId: datos.candidatos[0].id }];
+    renderPagina(datos);
+
+    await usuario.click(screen.getAllByRole('button', { name: 'Eliminar' })[0]);
+    const ventana = screen.getByRole('alertdialog', { name: 'No se puede eliminar' });
+    expect(ventana).toHaveTextContent('tiene 1 solicitud de evaluación asociada');
+    expect(screen.queryByRole('button', { name: /sí, eliminar/i })).toBeNull();
+    await usuario.keyboard('{Escape}');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
   it('invita a registrar un candidato cuando el listado está vacío', () => {
