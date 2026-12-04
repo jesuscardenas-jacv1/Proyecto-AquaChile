@@ -30,6 +30,7 @@ const SUITES = [
   'src/conocimiento/conocimiento.test.js',
   'src/ia/gemini.test.js',
   'src/docs/docs.test.js',
+  'src/bd/limpieza.test.js',
 ];
 
 const temporal = fs.mkdtempSync(path.join(os.tmpdir(), 'aquachile-cobertura-'));

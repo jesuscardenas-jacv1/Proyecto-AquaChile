@@ -25,7 +25,8 @@
     "test:gemini": "node --test src/ia/gemini.test.js",
     "perfiles:extraer": "node --env-file-if-exists=.env scripts/extraer-perfiles.js",
     "test:docs": "node --test src/docs/docs.test.js",
-    "test:cobertura": "node scripts/cobertura.js"
+    "test:cobertura": "node scripts/cobertura.js",
+    "test:limpieza": "node --test src/bd/limpieza.test.js"
   },
   "keywords": [
     "aquachile",
