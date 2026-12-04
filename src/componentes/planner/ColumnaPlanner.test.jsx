@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import ColumnaPlanner, { AGENDADAS_VISIBLES } from './ColumnaPlanner';
 
@@ -37,5 +38,30 @@ describe('ColumnaPlanner', () => {
     );
     expect(screen.getAllByText(/^Tarjeta/)).toHaveLength(8);
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('con alVerTodos muestra 5 y un botón que abre la ventana con el resto', async () => {
+    const alVerTodos = vi.fn();
+    render(
+      <MemoryRouter>
+        <ColumnaPlanner etapa={etapa} cantidad={8} limite={5} alVerTodos={alVerTodos} textoVerTodos="Ver todas las evaluaciones recibidas">
+          {tarjetas(8)}
+        </ColumnaPlanner>
+      </MemoryRouter>,
+    );
+    expect(screen.getAllByText(/^Tarjeta/)).toHaveLength(5);
+    await userEvent.setup().click(screen.getByRole('button', { name: /Ver todas las evaluaciones recibidas/ }));
+    expect(alVerTodos).toHaveBeenCalledTimes(1);
+  });
+
+  it('con 5 o menos tarjetas no muestra el botón', () => {
+    render(
+      <MemoryRouter>
+        <ColumnaPlanner etapa={etapa} cantidad={3} limite={5} alVerTodos={() => {}}>
+          {tarjetas(3)}
+        </ColumnaPlanner>
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });
